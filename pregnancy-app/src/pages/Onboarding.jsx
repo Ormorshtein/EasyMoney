@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Heart, ChevronRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 
 const GENDER_OPTIONS = [
   { value: 'boy',     label: 'Boy',            emoji: '👦' },
@@ -7,121 +7,79 @@ const GENDER_OPTIONS = [
   { value: 'unknown', label: "Don't know yet", emoji: '🤫' },
 ]
 
+const STEPS = [
+  { emoji: '👋', title: "Hi there! What's your name?", hint: "We'll use it to greet you." },
+  { emoji: '🗓️', title: 'When did your last period start?', hint: 'We use it to work out your week and due date. You can change it later.' },
+  { emoji: '💛', title: 'Do you know if it’s a boy or a girl?', hint: 'Totally optional — surprises are lovely too.' },
+]
+
+function StepForm({ onSubmit, children }) {
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); onSubmit() }} className="space-y-4">
+      {children}
+      <button type="submit" className="btn-primary w-full py-3.5 flex items-center justify-center gap-2">
+        Continue <ArrowRight size={18} />
+      </button>
+    </form>
+  )
+}
+
 export default function Onboarding({ onComplete }) {
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState(0)
   const [name, setName] = useState('')
   const [date, setDate] = useState('')
   const [error, setError] = useState('')
+  const { emoji, title, hint } = STEPS[step]
 
-  function handleNameSubmit(e) {
-    e.preventDefault()
-    if (!name.trim()) { setError('Please enter your name.'); return }
+  function next(validationError) {
+    if (validationError) return setError(validationError)
     setError('')
-    setStep(2)
-  }
-
-  function handleDateSubmit(e) {
-    e.preventDefault()
-    if (!date) { setError('Please enter a date.'); return }
-    if (new Date(date) > new Date()) { setError('Date cannot be in the future.'); return }
-    setError('')
-    setStep(3)
-  }
-
-  function handleGenderSelect(value) {
-    onComplete(name.trim(), date, value)
+    setStep(step + 1)
   }
 
   return (
-    <div className="min-h-screen bg-rose-50 flex flex-col items-center justify-center p-6">
-      <div className="bg-white rounded-3xl shadow-sm p-8 max-w-sm w-full text-center">
-        <div className="flex justify-center mb-4">
-          <div className="bg-rose-100 p-4 rounded-full">
-            <Heart className="text-rose-500" size={40} fill="#f43f5e" />
-          </div>
-        </div>
-        <h1 className="text-2xl font-bold text-gray-800 mb-2">Pregnancy Companion</h1>
-        <p className="text-gray-500 text-sm mb-8">Your personal guide through every week of pregnancy.</p>
+    <div className="min-h-screen flex flex-col justify-center px-6 py-10 max-w-sm mx-auto">
+      <p className="font-display text-xl font-semibold text-accent mb-10">Pregnancy Companion<span className="text-ink">.</span></p>
 
-        {/* Step indicators */}
-        <div className="flex justify-center gap-2 mb-8">
-          {[1, 2, 3].map((s) => (
-            <div
-              key={s}
-              className={`h-2 rounded-full transition-all ${step === s ? 'w-6 bg-rose-500' : 'w-2 bg-rose-200'}`}
-            />
-          ))}
-        </div>
+      <div key={step} className="animate-fade-up">
+        <div className="w-16 h-16 rounded-3xl bg-white shadow-soft ring-1 ring-line flex items-center justify-center text-3xl mb-6">{emoji}</div>
+        <h1 className="font-display text-[30px] leading-tight font-semibold text-ink mb-2">{title}</h1>
+        <p className="text-sm text-ink-soft mb-8">{hint}</p>
+
+        {step === 0 && (
+          <StepForm onSubmit={() => next(!name.trim() && 'Please enter your name.')}>
+            <input type="text" value={name} onChange={(e) => { setName(e.target.value); setError('') }} placeholder="Your first name" autoFocus className="field text-lg" />
+            {error && <p className="text-red-500 text-xs">{error}</p>}
+          </StepForm>
+        )}
 
         {step === 1 && (
-          <form onSubmit={handleNameSubmit} className="text-left">
-            <label className="block text-sm font-medium text-gray-700 mb-1">What's your name?</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => { setName(e.target.value); setError('') }}
-              placeholder="e.g. Sarah"
-              autoFocus
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-rose-300 mb-2"
-            />
-            {error && <p className="text-red-500 text-xs mb-2">{error}</p>}
-            <p className="text-xs text-gray-400 mb-6">We'll use this to greet you.</p>
-            <button
-              type="submit"
-              className="w-full bg-rose-500 text-white font-semibold py-3 rounded-xl hover:bg-rose-600 transition-colors flex items-center justify-center gap-2"
-            >
-              Continue <ChevronRight size={18} />
-            </button>
-          </form>
+          <StepForm onSubmit={() => next(!date ? 'Please pick a date.' : new Date(date) > new Date() && 'That date is in the future.')}>
+            <input type="date" value={date} onChange={(e) => { setDate(e.target.value); setError('') }} className="field text-lg" />
+            {error && <p className="text-red-500 text-xs">{error}</p>}
+          </StepForm>
         )}
 
         {step === 2 && (
-          <form onSubmit={handleDateSubmit} className="text-left">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              First day of your last period
-            </label>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => { setDate(e.target.value); setError('') }}
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-rose-300 mb-2"
-            />
-            {error && <p className="text-red-500 text-xs mb-2">{error}</p>}
-            <p className="text-xs text-gray-400 mb-6">
-              Used to calculate your pregnancy week. You can update it later.
-            </p>
-            <button
-              type="submit"
-              className="w-full bg-rose-500 text-white font-semibold py-3 rounded-xl hover:bg-rose-600 transition-colors flex items-center justify-center gap-2"
-            >
-              Continue <ChevronRight size={18} />
-            </button>
-          </form>
-        )}
-
-        {step === 3 && (
-          <div className="text-left">
-            <p className="text-sm font-medium text-gray-700 mb-4 text-center">Do you know the gender?</p>
-            <div className="flex flex-col gap-3 mb-4">
-              {GENDER_OPTIONS.map(({ value, label, emoji }) => (
-                <button
-                  key={value}
-                  onClick={() => handleGenderSelect(value)}
-                  className="flex items-center gap-4 border border-gray-200 rounded-xl px-4 py-3 hover:border-rose-300 hover:bg-rose-50 transition-colors text-left"
-                >
-                  <span className="text-3xl">{emoji}</span>
-                  <span className="font-medium text-gray-700">{label}</span>
-                </button>
-              ))}
-            </div>
-            <button
-              onClick={() => onComplete(name.trim(), date, null)}
-              className="w-full text-gray-400 text-sm py-2 hover:text-gray-600 transition-colors"
-            >
+          <div className="space-y-3">
+            {GENDER_OPTIONS.map(({ value, label, emoji: optionEmoji }) => (
+              <button key={value} onClick={() => onComplete(name.trim(), date, value)}
+                className="w-full card px-5 py-4 flex items-center gap-4 text-left hover:ring-accent/40 hover:shadow-lift transition">
+                <span className="text-3xl">{optionEmoji}</span>
+                <span className="font-semibold text-ink">{label}</span>
+              </button>
+            ))}
+            <button onClick={() => onComplete(name.trim(), date, null)} className="w-full text-ink-faint text-sm py-3 hover:text-ink-soft">
               Skip for now
             </button>
           </div>
         )}
+      </div>
+
+      <div className="flex gap-1.5 mt-12">
+        {STEPS.map((_, i) => (
+          <span key={i} className={`h-1.5 rounded-full transition-all duration-500 ${i === step ? 'w-8 bg-accent' : i < step ? 'w-3 bg-accent/50' : 'w-3 bg-line'}`} />
+        ))}
       </div>
     </div>
   )

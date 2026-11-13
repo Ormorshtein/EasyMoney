@@ -1,104 +1,103 @@
 import { useState } from 'react'
+import { ChevronDown, AlertCircle, Sparkles, X, Plus } from 'lucide-react'
 import { calculateWeek } from '../utils/pregnancy'
 import { commonSymptoms, symptomAdvice } from '../data/symptoms'
-import { Plus, X, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react'
-import { useTheme } from '../context/ThemeContext'
+import { EmptyState, Page, PageHeader, SectionLabel } from '../components/ui'
+
+function SymptomCard({ symptom, expanded, onToggle, onRemove }) {
+  const advice = symptomAdvice[symptom]
+  return (
+    <div className="card overflow-hidden">
+      <div className="flex items-center gap-2 p-4">
+        <button className="flex-1 flex items-center gap-3 text-left" onClick={onToggle}>
+          <span className="w-2.5 h-2.5 rounded-full bg-accent shrink-0" />
+          <span className="font-semibold text-ink text-sm">{symptom}</span>
+          {advice?.common && <span className="chip bg-cream text-ink-soft">Common</span>}
+        </button>
+        <button onClick={onToggle} className="p-1 text-ink-faint" aria-label="Toggle advice">
+          <ChevronDown size={17} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
+        </button>
+        <button onClick={onRemove} className="p-1 text-ink-faint hover:text-red-500" aria-label="Remove symptom"><X size={16} /></button>
+      </div>
+      {expanded && advice && (
+        <div className="px-4 pb-4 space-y-2">
+          <div className="bg-accent-soft rounded-2xl p-3.5 flex gap-2.5">
+            <Sparkles size={16} className="text-accent-deep mt-0.5 shrink-0" />
+            <div>
+              <p className="text-xs font-bold text-accent-deep mb-1">What helps</p>
+              <p className="text-sm text-ink-soft leading-relaxed">{advice.tip}</p>
+            </div>
+          </div>
+          <div className="bg-amber-50 rounded-2xl p-3.5 flex gap-2.5">
+            <AlertCircle size={16} className="text-amber-600 mt-0.5 shrink-0" />
+            <div>
+              <p className="text-xs font-bold text-amber-700 mb-1">Call your doctor if</p>
+              <p className="text-sm text-ink-soft leading-relaxed">{advice.seeDoctor}</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function Symptoms({ lastPeriodDate }) {
-  const { theme } = useTheme()
   const week = calculateWeek(lastPeriodDate)
   const storageKey = `symptoms_week_${week}`
   const [logged, setLogged] = useState(() => JSON.parse(localStorage.getItem(storageKey) || '[]'))
   const [expanded, setExpanded] = useState(null)
-  const [showPicker, setShowPicker] = useState(false)
+
+  function save(updated) {
+    setLogged(updated)
+    localStorage.setItem(storageKey, JSON.stringify(updated))
+  }
 
   function addSymptom(symptom) {
     if (logged.includes(symptom)) return
-    const updated = [...logged, symptom]
-    setLogged(updated)
-    localStorage.setItem(storageKey, JSON.stringify(updated))
-    setShowPicker(false)
+    save([...logged, symptom])
+    setExpanded(symptom)
   }
 
   function removeSymptom(symptom) {
-    const updated = logged.filter((s) => s !== symptom)
-    setLogged(updated)
-    localStorage.setItem(storageKey, JSON.stringify(updated))
+    save(logged.filter((s) => s !== symptom))
     if (expanded === symptom) setExpanded(null)
   }
 
+  const available = commonSymptoms.filter((s) => !logged.includes(s))
+
   return (
-    <div className={`min-h-screen ${theme.pageBg} transition-colors duration-300 p-5 max-w-lg mx-auto`}>
-      <h1 className="text-2xl font-bold text-gray-800 mb-1">Symptom Tracker</h1>
-      <p className="text-sm text-gray-400 mb-5">Week {week} — log what you're feeling</p>
+    <Page>
+      <PageHeader eyebrow={`Week ${week}`} title="How are you feeling?" subtitle="Log what's going on and get gentle, practical tips." />
 
-      {logged.length === 0 && !showPicker && (
-        <div className="bg-white rounded-2xl p-6 text-center shadow-sm mb-4">
-          <p className="text-gray-400 text-sm">No symptoms logged this week.</p>
-        </div>
-      )}
+      {logged.length === 0
+        ? <EmptyState emoji="🌷" title="Nothing logged yet" text="Tap anything below that you're feeling this week." />
+        : <div className="space-y-3">
+            {logged.map((symptom) => (
+              <SymptomCard
+                key={symptom}
+                symptom={symptom}
+                expanded={expanded === symptom}
+                onToggle={() => setExpanded(expanded === symptom ? null : symptom)}
+                onRemove={() => removeSymptom(symptom)}
+              />
+            ))}
+          </div>}
 
-      <div className="flex flex-col gap-3 mb-4">
-        {logged.map((symptom) => {
-          const advice = symptomAdvice[symptom]
-          const isExpanded = expanded === symptom
-          return (
-            <div key={symptom} className="bg-white rounded-2xl shadow-sm overflow-hidden">
-              <div className="flex items-center gap-3 p-4">
-                <button className="flex-1 text-left font-medium text-gray-800 text-sm" onClick={() => setExpanded(isExpanded ? null : symptom)}>
-                  {symptom}
-                </button>
-                <button onClick={() => setExpanded(isExpanded ? null : symptom)}>
-                  {isExpanded ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
-                </button>
-                <button onClick={() => removeSymptom(symptom)}>
-                  <X size={16} className="text-gray-300 hover:text-red-400 transition-colors" />
-                </button>
-              </div>
-              {isExpanded && advice && (
-                <div className="px-4 pb-4 border-t border-gray-50 pt-3 space-y-2">
-                  <div className={`${theme.accentLight} rounded-xl p-3`}>
-                    <p className={`text-xs font-semibold ${theme.accentLightText} mb-1`}>What helps</p>
-                    <p className="text-sm text-gray-600">{advice.tip}</p>
-                  </div>
-                  <div className="bg-amber-50 rounded-xl p-3 flex gap-2">
-                    <AlertCircle size={16} className="text-amber-500 mt-0.5 flex-shrink-0" />
-                    <div>
-                      <p className="text-xs font-semibold text-amber-600 mb-1">See a doctor if</p>
-                      <p className="text-sm text-gray-600">{advice.seeDoctor}</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )
-        })}
-      </div>
-
-      {showPicker ? (
-        <div className="bg-white rounded-2xl shadow-sm p-4">
-          <div className="flex justify-between items-center mb-3">
-            <p className="font-semibold text-gray-700 text-sm">Select a symptom</p>
-            <button onClick={() => setShowPicker(false)}>
-              <X size={16} className="text-gray-400" />
-            </button>
-          </div>
+      {available.length > 0 && (
+        <>
+          <SectionLabel>Tap to log</SectionLabel>
           <div className="flex flex-wrap gap-2">
-            {commonSymptoms.filter((s) => !logged.includes(s)).map((s) => (
+            {available.map((s) => (
               <button key={s} onClick={() => addSymptom(s)}
-                className={`text-xs ${theme.tagBg} ${theme.tagText} px-3 py-1.5 rounded-full hover:opacity-80 transition-opacity`}>
-                {s}
+                className="flex items-center gap-1.5 text-[13px] font-medium bg-white text-ink-soft ring-1 ring-line px-3.5 py-2 rounded-full shadow-soft hover:bg-accent-soft hover:text-accent-deep hover:ring-accent/30 transition">
+                <Plus size={13} /> {s}
               </button>
             ))}
           </div>
-        </div>
-      ) : (
-        <button onClick={() => setShowPicker(true)}
-          className={`w-full ${theme.accentBg} ${theme.accentHover} text-white font-semibold py-3 rounded-2xl flex items-center justify-center gap-2 transition-colors`}>
-          <Plus size={18} />
-          Log a symptom
-        </button>
+        </>
       )}
-    </div>
+
+      <p className="text-[11px] text-ink-faint text-center mt-8">Not medical advice. When in doubt, call your doctor or HMO nurse line.</p>
+    </Page>
   )
 }

@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Calendar, Activity, FileText, ShoppingBag, Palette } from 'lucide-react'
-import { calculateWeek, calculateDueDate, trimester } from '../utils/pregnancy'
+import { CalendarHeart, HeartPulse, FolderHeart, ShoppingBag, Palette, ChevronLeft, ChevronRight, ArrowUpRight, Stethoscope } from 'lucide-react'
+import { calculateWeek, calculateDueDate, daysUntilDue, pregnancyProgress, testStatus, trimester } from '../utils/pregnancy'
 import { getWeekFact } from '../data/weekFacts'
+import { medicalTests } from '../data/medicalTests'
 import { useTheme } from '../context/ThemeContext'
+import { Page, ProgressRing, SectionLabel } from '../components/ui'
 
 const GENDER_OPTIONS = [
   { value: 'boy',     label: 'Boy',            emoji: '👦' },
@@ -11,132 +13,203 @@ const GENDER_OPTIONS = [
   { value: 'unknown', label: "Don't know yet", emoji: '🤫' },
 ]
 
-export default function Home({ lastPeriodDate, gender, name, onGenderChange }) {
-  const navigate = useNavigate()
-  const { theme, themeId, applyTheme, themes } = useTheme()
-  const week = calculateWeek(lastPeriodDate)
-  const dueDate = calculateDueDate(lastPeriodDate)
-  const { size, emoji: fruitEmoji, fact } = getWeekFact(week)
-  const [showGenderPicker, setShowGenderPicker] = useState(false)
-  const [showPalette, setShowPalette] = useState(false)
+const QUICK_LINKS = [
+  { label: 'Checkups',  hint: 'Tests & scans',    icon: CalendarHeart, path: '/calendar',  tint: 'bg-sky-100 text-sky-600' },
+  { label: 'Feelings',  hint: 'Log symptoms',     icon: HeartPulse,    path: '/symptoms',  tint: 'bg-violet-100 text-violet-600' },
+  { label: 'Vault',     hint: 'Medical files',    icon: FolderHeart,   path: '/documents', tint: 'bg-emerald-100 text-emerald-600' },
+  { label: 'Birth list', hint: 'Shilav checklist', icon: ShoppingBag,  path: '/shopping',  tint: 'bg-amber-100 text-amber-600' },
+]
 
-  const currentGender = GENDER_OPTIONS.find((g) => g.value === gender)
+const TRIMESTER_ENDS = [13, 27, 40]
 
-  const quickLinks = [
-    { label: 'Medical Calendar', icon: Calendar,    path: '/calendar',  color: 'bg-blue-50 text-blue-500' },
-    { label: 'Symptoms',         icon: Activity,    path: '/symptoms',  color: 'bg-purple-50 text-purple-500' },
-    { label: 'Documents',        icon: FileText,    path: '/documents', color: 'bg-green-50 text-green-500' },
-    { label: 'Shopping Lists',   icon: ShoppingBag, path: '/shopping',  color: 'bg-yellow-50 text-yellow-500' },
-  ]
+function greeting() {
+  const hour = new Date().getHours()
+  if (hour < 12) return 'Good morning'
+  if (hour < 18) return 'Good afternoon'
+  return 'Good evening'
+}
 
+function HeroCard({ lastPeriodDate, week }) {
+  const daysLeft = daysUntilDue(lastPeriodDate)
   return (
-    <div className={`min-h-screen ${theme.pageBg} transition-colors duration-300 p-5 max-w-lg mx-auto`}>
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <p className="text-gray-400 text-sm">Welcome back</p>
-          <h1 className="text-2xl font-bold text-gray-800">{name ? `Hi, ${name} 👋` : 'Your Pregnancy'}</h1>
-        </div>
-        <div className="flex gap-2">
-          {/* Palette button */}
-          <button
-            onClick={() => { setShowPalette(!showPalette); setShowGenderPicker(false) }}
-            className="bg-white p-2 rounded-xl shadow-sm hover:shadow-md transition-shadow"
-          >
-            <Palette size={20} className={theme.accent} />
-          </button>
-          {/* Gender button */}
-          <button
-            onClick={() => { setShowGenderPicker(!showGenderPicker); setShowPalette(false) }}
-            className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl shadow-sm text-sm font-medium text-gray-600 hover:shadow-md transition-shadow"
-          >
-            <span className="text-xl">{currentGender ? currentGender.emoji : '❓'}</span>
-            <span className="hidden sm:inline">{currentGender ? currentGender.label : 'Set gender'}</span>
-          </button>
+    <div className="relative overflow-hidden rounded-[32px] p-6 text-white shadow-glow bg-gradient-to-br from-accent via-accent to-accent-pair transition-colors duration-500">
+      <div aria-hidden className="absolute -top-16 -right-10 w-52 h-52 rounded-full bg-white/15" />
+      <div aria-hidden className="absolute -bottom-20 -left-12 w-48 h-48 rounded-full bg-white/10" />
+
+      <div className="relative flex items-center gap-5">
+        <ProgressRing value={pregnancyProgress(lastPeriodDate)} size={128} stroke={9}>
+          <span className="font-display text-5xl font-semibold leading-none">{week}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-white/80 mt-1">weeks</span>
+        </ProgressRing>
+        <div className="min-w-0">
+          <span className="chip bg-white/20 text-white backdrop-blur">{trimester(week)}</span>
+          <p className="font-display text-3xl font-semibold mt-3 leading-none">{daysLeft}</p>
+          <p className="text-sm text-white/85">days to go</p>
+          <p className="text-xs text-white/70 mt-3">Due {calculateDueDate(lastPeriodDate)}</p>
         </div>
       </div>
 
-      {/* Color palette */}
-      {showPalette && (
-        <div className="bg-white rounded-2xl shadow-md p-4 mb-4">
-          <p className="text-sm font-medium text-gray-500 mb-3">Choose app color</p>
-          <div className="flex gap-3 flex-wrap">
-            {themes.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => { applyTheme(t.id); setShowPalette(false) }}
-                title={t.name}
-                className={`w-9 h-9 rounded-full transition-transform hover:scale-110 ${themeId === t.id ? 'ring-2 ring-offset-2 ring-gray-400 scale-110' : ''}`}
-                style={{ backgroundColor: t.swatch }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      <div className="relative mt-6 flex gap-1.5">
+        {TRIMESTER_ENDS.map((end, i) => {
+          const start = i === 0 ? 0 : TRIMESTER_ENDS[i - 1]
+          const fill = Math.min(Math.max((week - start) / (end - start), 0), 1)
+          return (
+            <div key={end} className="flex-1">
+              <div className="h-1.5 rounded-full bg-white/25 overflow-hidden">
+                <div className="h-full bg-white rounded-full transition-all duration-700" style={{ width: `${fill * 100}%` }} />
+              </div>
+              <p className="text-[10px] font-semibold text-white/75 mt-1.5">T{i + 1}</p>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
-      {/* Gender picker */}
-      {showGenderPicker && (
-        <div className="bg-white rounded-2xl shadow-md p-4 mb-4">
-          <p className="text-sm font-medium text-gray-500 mb-3">Select gender</p>
-          <div className="flex flex-col gap-2">
-            {GENDER_OPTIONS.map(({ value, label, emoji }) => (
-              <button
-                key={value}
-                onClick={() => { onGenderChange(value); setShowGenderPicker(false) }}
-                className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-left ${
-                  gender === value ? `${theme.accentLight} ${theme.accentLightText}` : 'hover:bg-gray-50 text-gray-700'
-                }`}
-              >
-                <span className="text-2xl">{emoji}</span>
-                <span className="font-medium text-sm">{label}</span>
+function BabyCard({ currentWeek }) {
+  const [week, setWeek] = useState(currentWeek)
+  const { size, emoji, fact } = getWeekFact(week)
+  const shift = (delta) => setWeek((w) => Math.min(Math.max(w + delta, 4), 40))
+
+  return (
+    <div className="card p-5">
+      <div className="flex items-center justify-between mb-4">
+        <p className="eyebrow">Baby {week === currentWeek ? 'this week' : `at week ${week}`}</p>
+        <div className="flex items-center gap-1">
+          <button onClick={() => shift(-1)} className="p-1.5 rounded-full hover:bg-accent-soft text-ink-soft" aria-label="Previous week"><ChevronLeft size={16} /></button>
+          <button onClick={() => setWeek(currentWeek)} className="text-[11px] font-bold text-accent px-1">W{week}</button>
+          <button onClick={() => shift(1)} className="p-1.5 rounded-full hover:bg-accent-soft text-ink-soft" aria-label="Next week"><ChevronRight size={16} /></button>
+        </div>
+      </div>
+      <div className="flex gap-5 items-center">
+        <div className="relative shrink-0 w-24 h-24 rounded-full bg-accent-soft flex items-center justify-center">
+          <div aria-hidden className="absolute inset-2 rounded-full bg-white/70" />
+          <span key={week} className="relative text-[52px] animate-float">{emoji}</span>
+        </div>
+        <div>
+          <p className="text-sm text-ink-soft">About the size of a</p>
+          <p className="font-display text-2xl font-semibold text-ink leading-tight mb-1.5">{size}</p>
+          <p className="text-[13px] text-ink-soft leading-relaxed">{fact}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function NextCheckup({ week, onOpen }) {
+  const next = medicalTests.find((t) => testStatus(t, week) !== 'done')
+  if (!next) return null
+  const bookNow = testStatus(next, week) === 'book-now'
+  const weeksAway = Math.max(next.week - week, 0)
+  return (
+    <button onClick={onOpen} className="card w-full p-4 flex items-center gap-4 text-left hover:shadow-lift transition-shadow">
+      <div className="w-12 h-12 rounded-2xl bg-accent-soft text-accent-deep flex items-center justify-center shrink-0">
+        <Stethoscope size={22} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="eyebrow mb-0.5">Next checkup</p>
+        <p className="font-semibold text-ink text-sm truncate">{next.name}</p>
+        <p className="text-xs text-ink-soft mt-0.5">
+          Week {next.week} · {weeksAway === 0 ? 'this week' : `in ${weeksAway} week${weeksAway > 1 ? 's' : ''}`}
+        </p>
+      </div>
+      {bookNow
+        ? <span className="chip bg-amber-100 text-amber-700 shrink-0">Book now</span>
+        : <ArrowUpRight size={18} className="text-ink-faint shrink-0" />}
+    </button>
+  )
+}
+
+function Popover({ title, children }) {
+  return (
+    <div className="card p-4 mb-4 animate-fade-up">
+      <p className="eyebrow mb-3">{title}</p>
+      {children}
+    </div>
+  )
+}
+
+export default function Home({ lastPeriodDate, gender, name, onGenderChange }) {
+  const navigate = useNavigate()
+  const { themeId, applyTheme, themes } = useTheme()
+  const [open, setOpen] = useState(null)
+  const week = calculateWeek(lastPeriodDate)
+  const currentGender = GENDER_OPTIONS.find((g) => g.value === gender)
+  const toggle = (panel) => setOpen(open === panel ? null : panel)
+  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+
+  return (
+    <Page>
+      <header className="flex justify-between items-start mb-6">
+        <div>
+          <p className="eyebrow mb-1.5">{today}</p>
+          <h1 className="font-display text-[32px] leading-[1.05] font-semibold">
+            {greeting()},<br /><span className="text-accent">{name || 'mama'}</span>
+          </h1>
+        </div>
+        <div className="flex gap-2 pt-1">
+          <button onClick={() => toggle('palette')} className="w-11 h-11 rounded-2xl bg-white shadow-soft ring-1 ring-line flex items-center justify-center hover:shadow-lift transition" aria-label="Change color">
+            <Palette size={19} className="text-accent" />
+          </button>
+          <button onClick={() => toggle('gender')} className="w-11 h-11 rounded-2xl bg-white shadow-soft ring-1 ring-line flex items-center justify-center text-xl hover:shadow-lift transition" aria-label="Baby's sex">
+            {currentGender ? currentGender.emoji : '❓'}
+          </button>
+        </div>
+      </header>
+
+      {open === 'palette' && (
+        <Popover title="Pick your color">
+          <div className="grid grid-cols-4 gap-3">
+            {themes.map((t) => (
+              <button key={t.id} onClick={() => { applyTheme(t.id); setOpen(null) }} className="flex flex-col items-center gap-1.5">
+                <span
+                  className={`w-10 h-10 rounded-full transition-transform hover:scale-110 ${themeId === t.id ? 'ring-[3px] ring-offset-2 ring-ink/20 scale-110' : ''}`}
+                  style={{ backgroundColor: t.swatch }}
+                />
+                <span className="text-[10px] font-semibold text-ink-soft">{t.name}</span>
               </button>
             ))}
           </div>
-        </div>
+        </Popover>
       )}
 
-      {/* Week card */}
-      <div className={`${theme.cardGrad} rounded-3xl p-6 text-white mb-5 shadow-md transition-all duration-300`}>
-        <div className="flex justify-between items-start">
-          <div>
-            <p className={`${theme.cardMuted} text-sm font-medium`}>{trimester(week)}</p>
-            <p className="text-6xl font-bold mt-1">{week}</p>
-            <p className={`${theme.cardMuted} text-lg`}>weeks pregnant</p>
+      {open === 'gender' && (
+        <Popover title="It's a…">
+          <div className="grid grid-cols-3 gap-2">
+            {GENDER_OPTIONS.map(({ value, label, emoji }) => (
+              <button
+                key={value}
+                onClick={() => { onGenderChange(value); setOpen(null) }}
+                className={`flex flex-col items-center gap-1 py-3 rounded-2xl transition ${gender === value ? 'bg-accent-soft text-accent-deep ring-1 ring-accent/30' : 'bg-cream hover:bg-accent-soft/60 text-ink-soft'}`}
+              >
+                <span className="text-2xl">{emoji}</span>
+                <span className="text-[11px] font-semibold">{label}</span>
+              </button>
+            ))}
           </div>
-          <div className="bg-white/20 rounded-2xl p-3 text-5xl leading-none">{fruitEmoji}</div>
-        </div>
-        <div className={`mt-4 pt-4 border-t ${theme.cardBorder}`}>
-          <p className={`${theme.cardMuted} text-xs`}>Due date</p>
-          <p className="font-semibold">{dueDate}</p>
-        </div>
+        </Popover>
+      )}
+
+      <HeroCard lastPeriodDate={lastPeriodDate} week={week} />
+
+      <div className="mt-4 space-y-4">
+        <BabyCard currentWeek={week} />
+        <NextCheckup week={week} onOpen={() => navigate('/calendar')} />
       </div>
 
-      {/* Baby size card */}
-      <div className="bg-white rounded-2xl p-5 mb-5 shadow-sm flex gap-4 items-center">
-        <span className="text-6xl">{fruitEmoji}</span>
-        <div>
-          <p className="text-xs text-gray-400 font-medium uppercase tracking-wide mb-1">Baby this week</p>
-          <p className="text-gray-800 font-semibold mb-1">Size of a <span className={theme.accent}>{size}</span></p>
-          <p className="text-gray-500 text-sm leading-relaxed">{fact}</p>
-        </div>
-      </div>
-
-      {/* Quick access */}
-      <p className="text-xs text-gray-400 font-medium uppercase tracking-wide mb-3">Quick Access</p>
+      <SectionLabel>Jump to</SectionLabel>
       <div className="grid grid-cols-2 gap-3">
-        {quickLinks.map(({ label, icon: Icon, path, color }) => (
-          <button
-            key={path}
-            onClick={() => navigate(path)}
-            className="bg-white rounded-2xl p-4 shadow-sm flex flex-col gap-2 text-left hover:shadow-md transition-shadow"
-          >
-            <div className={`p-2 rounded-xl w-fit ${color}`}>
-              <Icon size={20} />
+        {QUICK_LINKS.map(({ label, hint, icon: Icon, path, tint }) => (
+          <button key={path} onClick={() => navigate(path)} className="card p-4 flex flex-col gap-3 text-left hover:shadow-lift hover:-translate-y-0.5 transition">
+            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${tint}`}><Icon size={19} /></div>
+            <div>
+              <p className="font-semibold text-sm text-ink">{label}</p>
+              <p className="text-xs text-ink-faint">{hint}</p>
             </div>
-            <span className="text-gray-700 text-sm font-medium">{label}</span>
           </button>
         ))}
       </div>
-    </div>
+    </Page>
   )
 }
