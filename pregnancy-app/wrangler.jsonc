@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pregnancy-app",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Serve index.html for client-side routes like /calendar so refreshes don't 404.
+    "not_found_handling": "single-page-application"
+  }
+}
