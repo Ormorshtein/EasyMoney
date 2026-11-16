@@ -4,6 +4,12 @@ All notable changes to the Pregnancy Companion app. Newest first.
 
 ## Unreleased
 
+_Nothing yet._
+
+## 2026-11-16 — Calendar scheduling, symptom history, AI symptom naming
+
+Deployed. The AI naming answers "not set up yet" until an Anthropic API key is added as a Worker secret; logging your own words still works.
+
 ### Added
 - **Calendar → schedule appointments.** Each checkup card has a "Schedule this appointment" section: pick a date (defaults to the recommended week) and an optional time, then tap **Google Calendar** (opens a pre-filled event to save) or **Apple / other** (downloads an `.ics` file). Scheduled checkups show a 📅 date chip on the card and in the timeline.
 - **Symptoms → dated history.** Every logged symptom is saved with its date and time. History is grouped by day (with pregnancy week and morning / afternoon / evening / night), entries can be deleted, and a quick "Undo" appears after logging. A "Custom time" option logs something that happened earlier.
