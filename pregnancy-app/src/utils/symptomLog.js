@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { parseLocalDate } from './pregnancy'
 
-// Each entry: { id, symptom, at: ISO timestamp, approx?: true }
+// Each entry: { id, symptom, at: ISO timestamp, note?: her own words, approx?: true }
 // `approx` marks entries migrated from the old per-week format, which had no date or time.
 const STORAGE_KEY = 'symptom_entries'
 const LEGACY_KEY = /^symptoms_week_(\d+)$/
@@ -49,8 +49,8 @@ export function useSymptomLog(lastPeriodDate) {
 
   return {
     entries: [...entries].sort((a, b) => b.at.localeCompare(a.at)),
-    add(symptom, date = new Date()) {
-      const entry = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, symptom, at: date.toISOString() }
+    add(symptom, date = new Date(), note = '') {
+      const entry = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, symptom, at: date.toISOString(), ...(note && note !== symptom ? { note } : {}) }
       save([...entries, entry])
       return entry
     },

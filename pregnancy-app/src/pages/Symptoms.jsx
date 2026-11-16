@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { calculateWeek } from '../utils/pregnancy'
 import { useSymptomLog } from '../utils/symptomLog'
+import { getCustomSymptoms, saveCustomSymptom } from '../utils/customSymptoms'
+import { commonSymptoms } from '../data/symptoms'
 import { EmptyState, Page, PageHeader, SectionLabel } from '../components/ui'
 import LogPanel from '../components/symptoms/LogPanel'
 import { FilterBar, SymptomSummary, Timeline } from '../components/symptoms/History'
@@ -31,6 +33,15 @@ export default function Symptoms({ lastPeriodDate }) {
     return () => clearTimeout(timer)
   }, [toast])
 
+  const symptomNames = [...new Set([...Object.keys(getCustomSymptoms()), ...entries.map((e) => e.symptom), ...commonSymptoms])]
+
+  function logSymptom(symptom, date, note, aiResult) {
+    if (aiResult) {
+      saveCustomSymptom(symptom, { explanation: aiResult.explanation, tip: aiResult.tip, seeDoctor: aiResult.see_doctor_if, urgency: aiResult.urgency })
+    }
+    setToast(add(symptom, date, note))
+  }
+
   const visible = filter ? entries.filter((entry) => entry.symptom === filter) : entries
   const activeFilter = visible.length > 0 ? filter : null
 
@@ -43,14 +54,14 @@ export default function Symptoms({ lastPeriodDate }) {
     <Page>
       <PageHeader eyebrow={`Week ${week}`} title="How are you feeling?" subtitle="Log what you feel, when you feel it — and spot patterns over time." />
 
-      <LogPanel onLog={(symptom, date) => setToast(add(symptom, date))} />
+      <LogPanel week={week} symptomNames={symptomNames} onLog={logSymptom} />
 
       <div id="history">
         <SectionLabel>History</SectionLabel>
       </div>
 
       {entries.length === 0 ? (
-        <EmptyState emoji="🌷" title="Nothing logged yet" text="Tap a symptom above — it's saved with the date and time." />
+        <EmptyState emoji="🌷" title="Nothing logged yet" text="Describe what you feel or tap a symptom above — it's saved with the date and time." />
       ) : (
         <div className="space-y-4">
           <FilterBar entries={entries} selected={activeFilter} onSelect={setFilter} />

@@ -1,5 +1,5 @@
 import { AlertCircle, Sparkles, Trash2, X } from 'lucide-react'
-import { symptomAdvice } from '../../data/symptoms'
+import { adviceFor } from '../../utils/customSymptoms'
 import { weekOn } from '../../utils/pregnancy'
 import { dayLabel, groupByDay, timeOfDay } from '../../utils/symptomLog'
 
@@ -26,7 +26,7 @@ export function SymptomSummary({ symptom, entries, onClear }) {
   const days = groupByDay(entries)
   const first = new Date(entries.at(-1).at)
   const last = new Date(entries[0].at)
-  const advice = symptomAdvice[symptom]
+  const advice = adviceFor(symptom)
 
   return (
     <div className="card p-4 space-y-3 animate-fade-up">
@@ -67,6 +67,7 @@ function EntryRow({ entry, onSelect, onRemove }) {
         <p className="text-xs text-ink-faint">
           {entry.approx ? 'Approx. date (logged before times were tracked)' : `${label} · ${date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`}
         </p>
+        {entry.note && <p className="text-xs text-ink-soft italic mt-0.5 line-clamp-2">“{entry.note}”</p>}
       </button>
       <button onClick={() => onRemove(entry.id)} className="p-2 rounded-xl text-ink-faint hover:text-red-500 hover:bg-red-50 transition" aria-label="Delete entry">
         <Trash2 size={15} />

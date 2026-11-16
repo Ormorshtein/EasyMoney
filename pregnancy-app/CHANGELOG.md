@@ -8,6 +8,8 @@ All notable changes to the Pregnancy Companion app. Newest first.
 - **Calendar → schedule appointments.** Each checkup card has a "Schedule this appointment" section: pick a date (defaults to the recommended week) and an optional time, then tap **Google Calendar** (opens a pre-filled event to save) or **Apple / other** (downloads an `.ics` file). Scheduled checkups show a 📅 date chip on the card and in the timeline.
 - **Symptoms → dated history.** Every logged symptom is saved with its date and time. History is grouped by day (with pregnancy week and morning / afternoon / evening / night), entries can be deleted, and a quick "Undo" appears after logging. A "Custom time" option logs something that happened earlier.
 - **Symptoms → filter by symptom.** Filter chips show how often each symptom was logged; picking one lists only the dates it happened, a summary ("logged 6 times on 5 days · 2 Nov – 16 Nov") and the advice for it. Tapping an entry also filters by its symptom.
+- **Symptoms → describe it in your own words.** Type something like "sharp pain on the right side of my tummy" and tap **Name it**: an AI assistant suggests a consistent name (e.g. "Right-Side Abdominal Pain"), reuses a name you've logged before when it's the same symptom, explains it briefly and flags when to call a doctor or seek urgent care. You can edit the name before logging. Your original words are kept on the entry, and the new name becomes a one-tap chip you can filter by.
+- Server-side API on the Cloudflare Worker (`/api/name-symptom`) with a per-visitor rate limit (10 requests a minute). Needs an Anthropic API key set as a Worker secret.
 - This changelog.
 
 ### Changed
