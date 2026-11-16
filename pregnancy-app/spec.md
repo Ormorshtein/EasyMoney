@@ -2,7 +2,7 @@
 
 ## Overview
 
-A mobile app for pregnant women in Israel that acts as a digital pregnancy companion and file manager. It organizes medical information, tracks pregnancy progress, and guides the user through every stage — from the moment she finds out she's pregnant until birth.
+A mobile app for pregnant women in Israel that acts as a digital pregnancy companion. It organizes medical information, tracks pregnancy progress, and guides the user through every stage — from the moment she finds out she's pregnant until birth.
 
 **Not a replacement for a doctor.** The app organizes, interprets, and reminds — it does not diagnose or prescribe.
 
@@ -50,12 +50,8 @@ A mobile app for pregnant women in Israel that acts as a digital pregnancy compa
   - Non-prescription suggestions to manage it
   - When to consult a doctor
 
-### 4. Document Vault
-- Upload and store files from doctor visits (ultrasounds, blood tests, referrals, etc.)
-- Organized by date and category
-- The app provides plain-language interpretation of common test results
-- Partner access: share the vault with a partner
-- **Future goal:** Direct integration with Israel's 4 HMOs (Clalit, Maccabi, Meuhedet, Leumit) to automatically pull test results and visit summaries
+### 4. Document Vault — removed (Nov 2026)
+- Dropped from the POC as not realistic for now. May return once accounts, a database and file storage exist.
 
 ### 5. Shopping Lists
 - **Nursery checklist** — everything needed to set up the baby's room
@@ -72,7 +68,7 @@ A mobile app for pregnant women in Israel that acts as a digital pregnancy compa
 
 ### 7. Partner Access
 - The user can invite her partner to view the app
-- Partner can see: pregnancy week, upcoming tests, document vault, shopping lists
+- Partner can see: pregnancy week, upcoming tests, shopping lists
 - Partner cannot edit medical data
 
 ---

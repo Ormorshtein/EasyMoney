@@ -1,103 +1,67 @@
-import { useState } from 'react'
-import { ChevronDown, AlertCircle, Sparkles, X, Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { calculateWeek } from '../utils/pregnancy'
-import { commonSymptoms, symptomAdvice } from '../data/symptoms'
+import { useSymptomLog } from '../utils/symptomLog'
 import { EmptyState, Page, PageHeader, SectionLabel } from '../components/ui'
+import LogPanel from '../components/symptoms/LogPanel'
+import { FilterBar, SymptomSummary, Timeline } from '../components/symptoms/History'
 
-function SymptomCard({ symptom, expanded, onToggle, onRemove }) {
-  const advice = symptomAdvice[symptom]
+const TOAST_MS = 4000
+
+function UndoToast({ toast, onUndo }) {
+  if (!toast) return null
   return (
-    <div className="card overflow-hidden">
-      <div className="flex items-center gap-2 p-4">
-        <button className="flex-1 flex items-center gap-3 text-left" onClick={onToggle}>
-          <span className="w-2.5 h-2.5 rounded-full bg-accent shrink-0" />
-          <span className="font-semibold text-ink text-sm">{symptom}</span>
-          {advice?.common && <span className="chip bg-cream text-ink-soft">Common</span>}
-        </button>
-        <button onClick={onToggle} className="p-1 text-ink-faint" aria-label="Toggle advice">
-          <ChevronDown size={17} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
-        </button>
-        <button onClick={onRemove} className="p-1 text-ink-faint hover:text-red-500" aria-label="Remove symptom"><X size={16} /></button>
+    <div className="fixed bottom-28 inset-x-0 z-30 flex justify-center px-5 pointer-events-none">
+      <div className="pointer-events-auto flex items-center gap-4 bg-ink text-white text-sm rounded-2xl pl-4 pr-2 py-2 shadow-lift animate-fade-up">
+        <span>Logged <b>{toast.symptom}</b> · {new Date(toast.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>
+        <button onClick={onUndo} className="font-semibold text-accent-soft px-3 py-1.5 rounded-xl hover:bg-white/10">Undo</button>
       </div>
-      {expanded && advice && (
-        <div className="px-4 pb-4 space-y-2">
-          <div className="bg-accent-soft rounded-2xl p-3.5 flex gap-2.5">
-            <Sparkles size={16} className="text-accent-deep mt-0.5 shrink-0" />
-            <div>
-              <p className="text-xs font-bold text-accent-deep mb-1">What helps</p>
-              <p className="text-sm text-ink-soft leading-relaxed">{advice.tip}</p>
-            </div>
-          </div>
-          <div className="bg-amber-50 rounded-2xl p-3.5 flex gap-2.5">
-            <AlertCircle size={16} className="text-amber-600 mt-0.5 shrink-0" />
-            <div>
-              <p className="text-xs font-bold text-amber-700 mb-1">Call your doctor if</p>
-              <p className="text-sm text-ink-soft leading-relaxed">{advice.seeDoctor}</p>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
 
 export default function Symptoms({ lastPeriodDate }) {
   const week = calculateWeek(lastPeriodDate)
-  const storageKey = `symptoms_week_${week}`
-  const [logged, setLogged] = useState(() => JSON.parse(localStorage.getItem(storageKey) || '[]'))
-  const [expanded, setExpanded] = useState(null)
+  const { entries, add, remove } = useSymptomLog(lastPeriodDate)
+  const [filter, setFilter] = useState(null)
+  const [toast, setToast] = useState(null)
 
-  function save(updated) {
-    setLogged(updated)
-    localStorage.setItem(storageKey, JSON.stringify(updated))
+  useEffect(() => {
+    if (!toast) return undefined
+    const timer = setTimeout(() => setToast(null), TOAST_MS)
+    return () => clearTimeout(timer)
+  }, [toast])
+
+  const visible = filter ? entries.filter((entry) => entry.symptom === filter) : entries
+  const activeFilter = visible.length > 0 ? filter : null
+
+  function selectSymptom(symptom) {
+    setFilter(symptom)
+    window.scrollTo({ top: document.getElementById('history')?.offsetTop - 16, behavior: 'smooth' })
   }
-
-  function addSymptom(symptom) {
-    if (logged.includes(symptom)) return
-    save([...logged, symptom])
-    setExpanded(symptom)
-  }
-
-  function removeSymptom(symptom) {
-    save(logged.filter((s) => s !== symptom))
-    if (expanded === symptom) setExpanded(null)
-  }
-
-  const available = commonSymptoms.filter((s) => !logged.includes(s))
 
   return (
     <Page>
-      <PageHeader eyebrow={`Week ${week}`} title="How are you feeling?" subtitle="Log what's going on and get gentle, practical tips." />
+      <PageHeader eyebrow={`Week ${week}`} title="How are you feeling?" subtitle="Log what you feel, when you feel it — and spot patterns over time." />
 
-      {logged.length === 0
-        ? <EmptyState emoji="🌷" title="Nothing logged yet" text="Tap anything below that you're feeling this week." />
-        : <div className="space-y-3">
-            {logged.map((symptom) => (
-              <SymptomCard
-                key={symptom}
-                symptom={symptom}
-                expanded={expanded === symptom}
-                onToggle={() => setExpanded(expanded === symptom ? null : symptom)}
-                onRemove={() => removeSymptom(symptom)}
-              />
-            ))}
-          </div>}
+      <LogPanel onLog={(symptom, date) => setToast(add(symptom, date))} />
 
-      {available.length > 0 && (
-        <>
-          <SectionLabel>Tap to log</SectionLabel>
-          <div className="flex flex-wrap gap-2">
-            {available.map((s) => (
-              <button key={s} onClick={() => addSymptom(s)}
-                className="flex items-center gap-1.5 text-[13px] font-medium bg-white text-ink-soft ring-1 ring-line px-3.5 py-2 rounded-full shadow-soft hover:bg-accent-soft hover:text-accent-deep hover:ring-accent/30 transition">
-                <Plus size={13} /> {s}
-              </button>
-            ))}
-          </div>
-        </>
+      <div id="history">
+        <SectionLabel>History</SectionLabel>
+      </div>
+
+      {entries.length === 0 ? (
+        <EmptyState emoji="🌷" title="Nothing logged yet" text="Tap a symptom above — it's saved with the date and time." />
+      ) : (
+        <div className="space-y-4">
+          <FilterBar entries={entries} selected={activeFilter} onSelect={setFilter} />
+          {activeFilter && <SymptomSummary symptom={activeFilter} entries={visible} onClear={() => setFilter(null)} />}
+          <Timeline entries={activeFilter ? visible : entries} lastPeriodDate={lastPeriodDate} onSelect={selectSymptom} onRemove={remove} />
+        </div>
       )}
 
       <p className="text-[11px] text-ink-faint text-center mt-8">Not medical advice. When in doubt, call your doctor or HMO nurse line.</p>
+
+      <UndoToast toast={toast} onUndo={() => { remove(toast.id); setToast(null) }} />
     </Page>
   )
 }

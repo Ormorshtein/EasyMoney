@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to the Pregnancy Companion app. Newest first.
+
+## Unreleased
+
+### Added
+- **Calendar → schedule appointments.** Each checkup card has a "Schedule this appointment" section: pick a date (defaults to the recommended week) and an optional time, then tap **Google Calendar** (opens a pre-filled event to save) or **Apple / other** (downloads an `.ics` file). Scheduled checkups show a 📅 date chip on the card and in the timeline.
+- **Symptoms → dated history.** Every logged symptom is saved with its date and time. History is grouped by day (with pregnancy week and morning / afternoon / evening / night), entries can be deleted, and a quick "Undo" appears after logging. A "Custom time" option logs something that happened earlier.
+- **Symptoms → filter by symptom.** Filter chips show how often each symptom was logged; picking one lists only the dates it happened, a summary ("logged 6 times on 5 days · 2 Nov – 16 Nov") and the advice for it. Tapping an entry also filters by its symptom.
+- This changelog.
+
+### Changed
+- Symptoms logged before this change (stored per week, without a time) are kept and moved into the new history at the start of their week, marked "approx. date".
+
+### Removed
+- **Document Vault** — the page, its tab in the nav bar and its tile on Home. Files uploaded earlier remain in browser storage but are no longer shown.
+
+## 2026-11-13 — Hosting
+
+### Added
+- Deployed to Cloudflare Workers at `pregnancy-app.pregnancy-app.workers.dev` (`npm run deploy`).
+- Inner pages such as `/calendar` load correctly when refreshed or opened directly.
+- The site asks search engines not to index it (`robots.txt`, `X-Robots-Tag` header, `noindex` meta tag).
+
+## 2026-11-10 — Redesign and Shilav birth list
+
+### Added
+- **Shilav birth list** on the Lists page: Shilav's full list (86 items in 9 categories) with an "Essentials only" filter (their 48 recommended items), and their hospital-bag list (33 items). Items show English with Shilav's original Hebrew underneath; categories fold open, show progress, and you can still add your own items.
+- Home: week progress ring, days to go, trimester bar, "next checkup" card, and arrows to preview other weeks.
+
+### Changed
+- New look across the whole app: warm cream background, serif headings, soft rounded cards, floating bottom nav bar, restyled onboarding.
+- Color themes reworked into 8 softer palettes (Rose, Apricot, Honey, Sage, Lagoon, Sky, Twilight, Lilac); a previously chosen theme is kept.
+- Calendar list shown as a timeline; Symptoms page uses tap-to-log chips.
+
+### Removed
+- The original generic nursery and labor-bag checklists (replaced by Shilav's lists).
+
+## 2026-11-04 — First POC
+
+### Added
+- Onboarding (name, last period date, baby's sex), Home with pregnancy week and baby size, medical calendar with test timeline, symptom tracker with advice, document vault, shopping lists, and a color theme picker.

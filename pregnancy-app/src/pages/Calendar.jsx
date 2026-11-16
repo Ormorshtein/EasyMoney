@@ -3,6 +3,8 @@ import { ChevronLeft, ChevronRight, ChevronDown, AlertTriangle, CheckCircle2, Cl
 import { calculateWeek, getTestDate, dueDateOf, testStatus } from '../utils/pregnancy'
 import { medicalTests } from '../data/medicalTests'
 import { Page, PageHeader, SectionLabel } from '../components/ui'
+import ScheduleAppointment, { getScheduled } from '../components/ScheduleAppointment'
+import { formatWhen } from '../utils/calendarEvents'
 
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
@@ -25,8 +27,9 @@ function monthCells(year, month) {
   return cells
 }
 
-function TestCard({ test, currentWeek, expanded, onToggle }) {
+function TestCard({ test, currentWeek, suggestedDate, expanded, onToggle }) {
   const status = testStatus(test, currentWeek)
+  const [scheduled, setScheduled] = useState(() => getScheduled(test.id))
   const { icon: Icon, tile } = STATUS[status]
   return (
     <div className="card overflow-hidden">
@@ -40,6 +43,7 @@ function TestCard({ test, currentWeek, expanded, onToggle }) {
               {test.coverage}{test.cost ? ` · ${test.cost}` : ''}
             </span>
             {test.urgent && <span className="chip bg-red-50 text-red-600">Time-sensitive</span>}
+            {scheduled && <span className="chip bg-sky-50 text-sky-700">📅 {formatWhen(scheduled)}</span>}
           </div>
         </div>
         <ChevronDown size={17} className={`text-ink-faint mt-1 transition-transform ${expanded ? 'rotate-180' : ''}`} />
@@ -49,6 +53,7 @@ function TestCard({ test, currentWeek, expanded, onToggle }) {
           <p className="text-sm text-ink-soft leading-relaxed">{test.description}</p>
           {status === 'book-now' && <p className="text-xs text-amber-800 bg-amber-50 rounded-xl px-3 py-2">Book now — you're at week {currentWeek} and this is due at week {test.week}.</p>}
           {test.urgent && status !== 'done' && <p className="text-xs text-red-700 bg-red-50 rounded-xl px-3 py-2">Narrow time window — book as early as possible.</p>}
+          <ScheduleAppointment test={test} suggestedDate={suggestedDate} onScheduled={setScheduled} />
         </div>
       )}
     </div>
@@ -94,7 +99,7 @@ export default function Calendar({ lastPeriodDate }) {
 
   return (
     <Page>
-      <PageHeader eyebrow={`Week ${currentWeek}`} title="Checkups" subtitle="Your tests and scans, mapped to real dates." />
+      <PageHeader eyebrow={`Week ${currentWeek}`} title="Checkups" subtitle="Your tests and scans — tap one to add it to your calendar." />
 
       <div className="card p-4">
         <div className="flex items-center justify-between mb-3">
@@ -153,7 +158,7 @@ export default function Calendar({ lastPeriodDate }) {
             ? <div className="card p-5 text-center text-sm text-ink-soft">{sameDay(selectedDate, dueDate) ? 'Your due date 💛' : 'Nothing scheduled on this day.'}</div>
             : <div className="space-y-3">
                 {selectedTests.map((test) => (
-                  <TestCard key={test.id} test={test} currentWeek={currentWeek} expanded={expandedTest === test.id} onToggle={() => setExpandedTest(expandedTest === test.id ? null : test.id)} />
+                  <TestCard key={test.id} test={test} currentWeek={currentWeek} suggestedDate={getTestDate(lastPeriodDate, test.week)} expanded={expandedTest === test.id} onToggle={() => setExpandedTest(expandedTest === test.id ? null : test.id)} />
                 ))}
               </div>}
         </>
@@ -172,6 +177,7 @@ export default function Calendar({ lastPeriodDate }) {
               const date = getTestDate(lastPeriodDate, test.week)
               const status = testStatus(test, currentWeek)
               const { dot } = STATUS[status]
+              const scheduled = getScheduled(test.id)
               return (
                 <li key={test.id} className="relative pl-5">
                   <span className={`absolute -left-[7px] top-5 w-3 h-3 rounded-full ring-4 ring-cream ${dot}`} />
@@ -180,8 +186,9 @@ export default function Calendar({ lastPeriodDate }) {
                       <p className="text-sm font-semibold text-ink truncate">{test.name}</p>
                       <p className="text-xs text-ink-faint mt-0.5">Week {test.week} · {date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
                     </div>
-                    {status === 'book-now' && <span className="chip bg-amber-100 text-amber-700 shrink-0">Book now</span>}
-                    {status !== 'book-now' && test.urgent && status !== 'done' && <span className="chip bg-red-50 text-red-600 shrink-0">Urgent</span>}
+                    {scheduled && <span className="chip bg-sky-50 text-sky-700 shrink-0">📅 {formatWhen(scheduled)}</span>}
+                    {!scheduled && status === 'book-now' && <span className="chip bg-amber-100 text-amber-700 shrink-0">Book now</span>}
+                    {!scheduled && status !== 'book-now' && test.urgent && status !== 'done' && <span className="chip bg-red-50 text-red-600 shrink-0">Urgent</span>}
                   </button>
                 </li>
               )

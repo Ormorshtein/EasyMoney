@@ -1,11 +1,10 @@
 import { NavLink } from 'react-router-dom'
-import { Home, CalendarHeart, HeartPulse, FolderHeart, ShoppingBag } from 'lucide-react'
+import { Home, CalendarHeart, HeartPulse, ShoppingBag } from 'lucide-react'
 
 const links = [
   { to: '/', icon: Home, label: 'Today' },
   { to: '/calendar', icon: CalendarHeart, label: 'Checkups' },
   { to: '/symptoms', icon: HeartPulse, label: 'Feelings' },
-  { to: '/documents', icon: FolderHeart, label: 'Vault' },
   { to: '/shopping', icon: ShoppingBag, label: 'Lists' },
 ]
 

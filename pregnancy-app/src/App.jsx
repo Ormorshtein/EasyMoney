@@ -6,7 +6,6 @@ import Onboarding from './pages/Onboarding'
 import Home from './pages/Home'
 import Calendar from './pages/Calendar'
 import Symptoms from './pages/Symptoms'
-import Documents from './pages/Documents'
 import Shopping from './pages/Shopping'
 import NavBar from './components/NavBar'
 
@@ -37,7 +36,6 @@ export default function App() {
             <Route path="/" element={<Home lastPeriodDate={lastPeriodDate} gender={gender} name={name} onGenderChange={handleGenderChange} />} />
             <Route path="/calendar" element={<Calendar lastPeriodDate={lastPeriodDate} />} />
             <Route path="/symptoms" element={<Symptoms lastPeriodDate={lastPeriodDate} />} />
-            <Route path="/documents" element={<Documents />} />
             <Route path="/shopping" element={<Shopping />} />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarHeart, HeartPulse, FolderHeart, ShoppingBag, Palette, ChevronLeft, ChevronRight, ArrowUpRight, Stethoscope } from 'lucide-react'
+import { CalendarHeart, HeartPulse, ShoppingBag, Palette, ChevronLeft, ChevronRight, ArrowUpRight, Stethoscope } from 'lucide-react'
 import { calculateWeek, calculateDueDate, daysUntilDue, pregnancyProgress, testStatus, trimester } from '../utils/pregnancy'
 import { getWeekFact } from '../data/weekFacts'
 import { medicalTests } from '../data/medicalTests'
@@ -16,7 +16,6 @@ const GENDER_OPTIONS = [
 const QUICK_LINKS = [
   { label: 'Checkups',  hint: 'Tests & scans',    icon: CalendarHeart, path: '/calendar',  tint: 'bg-sky-100 text-sky-600' },
   { label: 'Feelings',  hint: 'Log symptoms',     icon: HeartPulse,    path: '/symptoms',  tint: 'bg-violet-100 text-violet-600' },
-  { label: 'Vault',     hint: 'Medical files',    icon: FolderHeart,   path: '/documents', tint: 'bg-emerald-100 text-emerald-600' },
   { label: 'Birth list', hint: 'Shilav checklist', icon: ShoppingBag,  path: '/shopping',  tint: 'bg-amber-100 text-amber-600' },
 ]
 
@@ -199,7 +198,7 @@ export default function Home({ lastPeriodDate, gender, name, onGenderChange }) {
       </div>
 
       <SectionLabel>Jump to</SectionLabel>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-3 gap-3">
         {QUICK_LINKS.map(({ label, hint, icon: Icon, path, tint }) => (
           <button key={path} onClick={() => navigate(path)} className="card p-4 flex flex-col gap-3 text-left hover:shadow-lift hover:-translate-y-0.5 transition">
             <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${tint}`}><Icon size={19} /></div>

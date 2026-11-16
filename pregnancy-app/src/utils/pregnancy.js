@@ -49,3 +49,8 @@ export function trimester(week) {
   if (week <= 27) return '2nd Trimester'
   return '3rd Trimester'
 }
+
+export function weekOn(lastPeriodDate, date) {
+  const days = Math.floor((date - parseLocalDate(lastPeriodDate)) / DAY_MS)
+  return Math.min(Math.max(Math.floor(days / 7) + 1, 1), 42)
+}
