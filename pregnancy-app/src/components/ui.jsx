@@ -1,40 +1,69 @@
-// Small shared building blocks used across pages.
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { ChevronRight } from 'lucide-react'
+
+// Shared building blocks styled after iOS (Human Interface Guidelines).
 
 export function Page({ children }) {
-  return <div className="relative max-w-lg mx-auto px-5 pt-8 pb-32 animate-fade-up">{children}</div>
+  return (
+    <div className="relative max-w-lg mx-auto px-4 pt-[calc(env(safe-area-inset-top)+12px)] pb-[calc(env(safe-area-inset-bottom)+100px)] animate-fade-up">
+      {children}
+    </div>
+  )
 }
 
+// Large title that collapses into a compact, translucent navigation bar once it scrolls away.
+// The bar is portalled to <body> so no animated/transformed ancestor can pin it to the page.
 export function PageHeader({ eyebrow, title, subtitle, action }) {
+  const titleRef = useRef(null)
+  const [compact, setCompact] = useState(false)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setCompact(!entry.isIntersecting), { rootMargin: '-44px 0px 0px 0px' })
+    observer.observe(titleRef.current)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <header className="flex items-end justify-between gap-4 mb-6">
-      <div>
-        {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
-        <h1 className="font-display text-[32px] leading-[1.05] font-semibold text-ink">{title}</h1>
-        {subtitle && <p className="text-sm text-ink-soft mt-2">{subtitle}</p>}
-      </div>
-      {action}
-    </header>
+    <>
+      {createPortal(<div
+        aria-hidden={!compact}
+        className={`fixed top-0 inset-x-0 z-30 pt-[env(safe-area-inset-top)] bg-[#f9f9f9]/80 backdrop-blur-xl backdrop-saturate-150 border-b border-black/10 transition-opacity duration-200 ${compact ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+      >
+        <p className="h-11 flex items-center justify-center text-[17px] font-semibold truncate px-16">{title}</p>
+      </div>, document.body)}
+
+      <header className="mb-5 px-1">
+        <div className="flex items-start justify-between gap-3 min-h-[28px]">
+          {eyebrow ? <p className="text-xs font-semibold uppercase text-ink-faint pt-1.5">{eyebrow}</p> : <span />}
+          {action}
+        </div>
+        <h1 ref={titleRef} className="font-display text-3xl font-bold tracking-tight text-ink">{title}</h1>
+        {subtitle && <p className="text-sm text-ink-soft mt-1">{subtitle}</p>}
+      </header>
+    </>
   )
 }
 
 export function SectionLabel({ children, right }) {
   return (
-    <div className="flex items-center justify-between mb-3 mt-7 px-1">
+    <div className="flex items-end justify-between px-4 mt-7 mb-1.5">
       <p className="eyebrow">{children}</p>
       {right}
     </div>
   )
 }
 
+// iOS segmented control.
 export function Segmented({ options, value, onChange }) {
   return (
-    <div className="flex p-1 bg-white/70 rounded-2xl ring-1 ring-line shadow-soft">
+    <div className="flex p-0.5 bg-fill rounded-[9px]">
       {options.map(([id, label]) => (
         <button
           key={id}
           onClick={() => onChange(id)}
-          className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-            value === id ? 'bg-accent text-white shadow-glow' : 'text-ink-soft hover:text-ink'
+          className={`flex-1 py-1.5 rounded-[7px] text-[13px] font-semibold transition-all ${
+            value === id ? 'bg-white text-ink shadow-thumb' : 'text-ink'
           }`}
         >
           {label}
@@ -44,7 +73,40 @@ export function Segmented({ options, value, onChange }) {
   )
 }
 
-export function ProgressRing({ value, size = 120, stroke = 10, track = 'rgba(255,255,255,.25)', color = '#fff', children }) {
+// iOS switch.
+export function Switch({ checked, onChange, label }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative w-[51px] h-[31px] rounded-full transition-colors duration-200 shrink-0 ${checked ? 'bg-accent' : 'bg-[#e9e9eb]'}`}
+    >
+      <span className={`absolute top-0.5 left-0.5 w-[27px] h-[27px] rounded-full bg-white shadow-thumb transition-transform duration-200 ${checked ? 'translate-x-5' : ''}`} />
+    </button>
+  )
+}
+
+// Settings-style list row: white glyph on a colored rounded square, title/subtitle, chevron.
+// The separator is inset to start after the icon, as on iOS; the last row in a group has none.
+export function ListRow({ icon: Icon, tile, title, subtitle, accessory, onClick, last = false }) {
+  return (
+    <button onClick={onClick} className="w-full flex items-center gap-3 pl-4 text-left active:bg-black/5 transition-colors">
+      <span className={`w-[30px] h-[30px] rounded-[7px] flex items-center justify-center text-white shrink-0 ${tile}`}><Icon size={18} /></span>
+      <span className={`flex-1 min-w-0 flex items-center gap-2 py-2.5 pr-3 ${last ? '' : 'border-b border-black/10'}`}>
+        <span className="flex-1 min-w-0">
+          <span className="block text-base text-ink truncate">{title}</span>
+          {subtitle && <span className="block text-xs text-ink-faint truncate">{subtitle}</span>}
+        </span>
+        {accessory}
+        <ChevronRight size={18} className="text-[#c4c4c7] shrink-0" />
+      </span>
+    </button>
+  )
+}
+
+export function ProgressRing({ value, size = 120, stroke = 10, track = 'rgb(var(--accent-soft))', color = 'rgb(var(--accent))', children }) {
   const radius = (size - stroke) / 2
   const circumference = 2 * Math.PI * radius
   const clamped = Math.min(Math.max(value, 0), 1)
@@ -66,20 +128,10 @@ export function ProgressRing({ value, size = 120, stroke = 10, track = 'rgba(255
 
 export function EmptyState({ emoji, title, text }) {
   return (
-    <div className="card p-8 text-center">
-      <div className="text-4xl mb-3">{emoji}</div>
-      <p className="font-display text-lg font-semibold text-ink">{title}</p>
+    <div className="card px-6 py-8 text-center">
+      <div className="text-4xl mb-2">{emoji}</div>
+      <p className="text-base font-semibold text-ink">{title}</p>
       <p className="text-sm text-ink-soft mt-1">{text}</p>
-    </div>
-  )
-}
-
-export function Backdrop() {
-  return (
-    <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-      <div className="absolute -top-32 -right-24 w-80 h-80 rounded-full bg-accent/20 blur-3xl transition-colors duration-700" />
-      <div className="absolute top-1/3 -left-32 w-72 h-72 rounded-full bg-accent-pair/20 blur-3xl transition-colors duration-700" />
-      <div className="absolute -bottom-24 right-0 w-72 h-72 rounded-full bg-accent-soft blur-3xl transition-colors duration-700" />
     </div>
   )
 }

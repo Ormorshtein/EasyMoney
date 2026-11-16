@@ -1,48 +1,63 @@
 /** @type {import('tailwindcss').Config} */
 const themeVar = (name) => `rgb(var(--${name}) / <alpha-value>)`
+const systemFont = ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Segoe UI"', 'Roboto', 'system-ui', 'sans-serif']
 
+// Visual language follows Apple's Human Interface Guidelines: system font, Dynamic Type sizes,
+// grouped backgrounds, hairline separators and continuous-corner-like radii.
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       fontFamily: {
-        display: ['Fraunces', 'Georgia', 'serif'],
-        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        hebrew: ['Rubik', 'Arial', 'sans-serif'],
+        sans: systemFont,
+        display: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', ...systemFont.slice(2)],
+        rounded: ['ui-rounded', '"SF Pro Rounded"', ...systemFont],
+        hebrew: systemFont,
+      },
+      // iOS text styles: footnote 13, subheadline 15, body 17, title3 20, title2 22, title1 28, large title 34.
+      fontSize: {
+        xs: ['13px', '18px'],
+        sm: ['15px', '20px'],
+        base: ['17px', '22px'],
+        lg: ['20px', '25px'],
+        xl: ['22px', '28px'],
+        '2xl': ['28px', '34px'],
+        '3xl': ['34px', '41px'],
       },
       colors: {
         accent: {
           DEFAULT: themeVar('accent'),
           deep: themeVar('accent-deep'),
           soft: themeVar('accent-soft'),
-          pair: themeVar('accent-pair'),
         },
         ink: {
-          DEFAULT: '#2b2320',
-          soft: '#6b5f5a',
-          faint: '#a69b95',
+          DEFAULT: '#000000',      // label
+          soft: '#3c3c4399',       // secondaryLabel
+          faint: '#8e8e93',        // systemGray
         },
-        cream: '#fbf6f1',
-        line: '#efe6df',
+        cream: '#f2f2f7',          // systemGroupedBackground / systemGray6
+        line: '#d1d1d6',           // systemGray4 (separators, tracks)
+        fill: '#7676801f',         // tertiarySystemFill
+      },
+      borderRadius: {
+        '2xl': '12px',
+        '3xl': '14px',
       },
       boxShadow: {
-        soft: '0 1px 2px rgba(43,35,32,.04), 0 10px 30px -14px rgba(43,35,32,.16)',
-        lift: '0 2px 4px rgba(43,35,32,.05), 0 18px 40px -16px rgba(43,35,32,.22)',
-        glow: '0 22px 44px -20px rgb(var(--accent) / .65)',
+        soft: 'none',
+        lift: '0 8px 28px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.06)',
+        glow: 'none',
+        thumb: '0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04)',
       },
       keyframes: {
         'fade-up': {
-          from: { opacity: 0, transform: 'translateY(10px)' },
-          to: { opacity: 1, transform: 'translateY(0)' },
-        },
-        float: {
-          '0%, 100%': { transform: 'translateY(0) rotate(-3deg)' },
-          '50%': { transform: 'translateY(-6px) rotate(3deg)' },
+          from: { opacity: 0, transform: 'translateY(6px)' },
+          // `none` (not translateY(0)) so the finished animation doesn't trap position:fixed children.
+          to: { opacity: 1, transform: 'none' },
         },
       },
       animation: {
-        'fade-up': 'fade-up .45s cubic-bezier(.2,.7,.3,1) both',
-        float: 'float 5s ease-in-out infinite',
+        'fade-up': 'fade-up .3s cubic-bezier(.2,.7,.3,1) both',
       },
     },
   },

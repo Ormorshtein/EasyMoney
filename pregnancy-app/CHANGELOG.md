@@ -4,6 +4,21 @@ All notable changes to the Pregnancy Companion app. Newest first.
 
 ## Unreleased
 
+## 2026-11-16 (evening) — Apple-style design
+
+### Changed
+- **New iOS look, following Apple's Human Interface Guidelines.** Apple's system font and text sizes, a light-grey grouped background with white rounded sections, and hairline separators.
+- **Large page titles** that shrink into a translucent bar at the top as you scroll.
+- **iOS tab bar** pinned to the bottom (translucent, with room for the home indicator) instead of the floating pill.
+- **Home** works like Apple Health: a summary card with a progress ring ("33 weeks, 4 days", days to go, trimester bars), a week stepper on the baby card, and Settings-style rows with colored icons for the next checkup and shortcuts.
+- **Checkups:** Calendar-app month view (plain numbers, today in the app color, selected day as a circle), a segmented All / Upcoming / Done control, and a grouped list of tests.
+- **Lists:** Reminders-style round checkboxes and a proper iOS switch for "Essentials only".
+- **Colors:** the 8 themes are now Apple's system colors (Pink, Orange, Yellow, Green, Teal, Blue, Indigo, Purple); your chosen theme carries over.
+- Adding the app to the iPhone Home Screen now opens it full screen without Safari's bars.
+
+### Removed
+- The custom web fonts and decorative background blobs (the app now uses the phone's own system font, so it also loads faster).
+
 ## 2026-11-16 (later) — Week counting fix
 
 ### Fixed

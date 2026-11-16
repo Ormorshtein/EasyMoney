@@ -37,17 +37,17 @@ export function useChecklist(listId) {
 
 function CheckBox({ checked }) {
   return (
-    <span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200 ${
-      checked ? 'bg-accent text-white scale-100' : 'bg-white ring-[1.5px] ring-line'
+    <span className={`w-[22px] h-[22px] rounded-full flex items-center justify-center shrink-0 transition-colors duration-150 ${
+      checked ? 'bg-accent text-white' : 'ring-[1.5px] ring-inset ring-[#c7c7cc]'
     }`}>
-      {checked && <Check size={15} strokeWidth={3} />}
+      {checked && <Check size={14} strokeWidth={3.2} />}
     </span>
   )
 }
 
 export function ItemRow({ item, checked, onToggle, onRemove, showEssential }) {
   return (
-    <div className="flex items-center gap-3 px-4 py-3 group">
+    <div className="flex items-center gap-3 px-4 py-2.5 group">
       <button onClick={onToggle} className="flex items-center gap-3 flex-1 min-w-0 text-left">
         <CheckBox checked={checked} />
         <span className="min-w-0">
@@ -63,7 +63,7 @@ export function ItemRow({ item, checked, onToggle, onRemove, showEssential }) {
         </span>
       </button>
       {onRemove && (
-        <button onClick={onRemove} className="p-1.5 rounded-lg text-ink-faint hover:text-red-500 hover:bg-red-50 transition" aria-label="Remove item">
+        <button onClick={onRemove} className="p-1.5 rounded-full text-ink-faint active:text-[#ff3b30] transition" aria-label="Remove item">
           <Trash2 size={15} />
         </button>
       )}
@@ -78,8 +78,8 @@ export function CategoryCard({ category, items, checks, onToggle, showEssential,
 
   return (
     <div className="card overflow-hidden">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-4 text-left">
-        <span className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 transition-colors ${complete ? 'bg-emerald-100' : 'bg-accent-soft'}`}>
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 px-4 py-3 text-left active:bg-black/5 transition-colors">
+        <span className={`w-[34px] h-[34px] rounded-[8px] flex items-center justify-center text-lg shrink-0 transition-colors ${complete ? 'bg-[#34c759]/15' : 'bg-cream'}`}>
           {complete ? '✅' : category.emoji}
         </span>
         <span className="flex-1 min-w-0">

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarHeart, HeartPulse, ShoppingBag, Palette, ChevronLeft, ChevronRight, ArrowUpRight, Stethoscope } from 'lucide-react'
+import { CalendarHeart, HeartPulse, ShoppingBag, Palette, ChevronLeft, ChevronRight, Stethoscope } from 'lucide-react'
 import { calculateWeek, calculateDueDate, daysIntoWeek, daysUntilDue, pregnancyProgress, testStatus, trimester } from '../utils/pregnancy'
 import { getWeekFact } from '../data/weekFacts'
 import { medicalTests } from '../data/medicalTests'
 import { useTheme } from '../context/ThemeContext'
-import { Page, ProgressRing, SectionLabel } from '../components/ui'
+import { ListRow, Page, PageHeader, ProgressRing, SectionLabel } from '../components/ui'
 
 const GENDER_OPTIONS = [
   { value: 'boy',     label: 'Boy',            emoji: '👦' },
@@ -14,51 +14,40 @@ const GENDER_OPTIONS = [
 ]
 
 const QUICK_LINKS = [
-  { label: 'Checkups',  hint: 'Tests & scans',    icon: CalendarHeart, path: '/calendar',  tint: 'bg-sky-100 text-sky-600' },
-  { label: 'Feelings',  hint: 'Log symptoms',     icon: HeartPulse,    path: '/symptoms',  tint: 'bg-violet-100 text-violet-600' },
-  { label: 'Birth list', hint: 'Shilav checklist', icon: ShoppingBag,  path: '/shopping',  tint: 'bg-amber-100 text-amber-600' },
+  { label: 'Checkups',   hint: 'Tests, scans & appointments', icon: CalendarHeart, path: '/calendar', tile: 'bg-[#007aff]' },
+  { label: 'Feelings',   hint: 'Log & review symptoms',       icon: HeartPulse,    path: '/symptoms', tile: 'bg-[#ff2d55]' },
+  { label: 'Birth list', hint: 'Shilav checklist',            icon: ShoppingBag,   path: '/shopping', tile: 'bg-[#ff9500]' },
 ]
 
 const TRIMESTER_ENDS = [13, 27, 40]
 
-function greeting() {
-  const hour = new Date().getHours()
-  if (hour < 12) return 'Good morning'
-  if (hour < 18) return 'Good afternoon'
-  return 'Good evening'
-}
-
-function HeroCard({ lastPeriodDate, week }) {
-  const daysLeft = daysUntilDue(lastPeriodDate)
+function SummaryCard({ lastPeriodDate, week }) {
+  const days = daysIntoWeek(lastPeriodDate)
   return (
-    <div className="relative overflow-hidden rounded-[32px] p-6 text-white shadow-glow bg-gradient-to-br from-accent via-accent to-accent-pair transition-colors duration-500">
-      <div aria-hidden className="absolute -top-16 -right-10 w-52 h-52 rounded-full bg-white/15" />
-      <div aria-hidden className="absolute -bottom-20 -left-12 w-48 h-48 rounded-full bg-white/10" />
-
-      <div className="relative flex items-center gap-5">
-        <ProgressRing value={pregnancyProgress(lastPeriodDate)} size={128} stroke={9}>
-          <span className="font-display text-5xl font-semibold leading-none">{week}</span>
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-white/80 mt-1">weeks</span>
-          <span className="text-[11px] font-semibold text-white/80">+ {daysIntoWeek(lastPeriodDate)} days</span>
+    <div className="card p-4">
+      <div className="flex items-center gap-4">
+        <ProgressRing value={pregnancyProgress(lastPeriodDate)} size={112} stroke={12}>
+          <span className="font-rounded text-[40px] font-bold leading-none text-ink">{week}</span>
+          <span className="text-[11px] font-semibold text-ink-faint mt-0.5">WEEKS</span>
         </ProgressRing>
         <div className="min-w-0">
-          <span className="chip bg-white/20 text-white backdrop-blur">{trimester(week)}</span>
-          <p className="font-display text-3xl font-semibold mt-3 leading-none">{daysLeft}</p>
-          <p className="text-sm text-white/85">days to go</p>
-          <p className="text-xs text-white/70 mt-3">Due {calculateDueDate(lastPeriodDate)}</p>
+          <p className="text-[13px] font-semibold text-accent">{trimester(week)}</p>
+          <p className="text-lg font-semibold text-ink leading-tight mt-0.5">{week} weeks, {days} day{days === 1 ? '' : 's'}</p>
+          <p className="text-sm text-ink-soft mt-2"><span className="font-rounded font-bold text-ink">{daysUntilDue(lastPeriodDate)}</span> days to go</p>
+          <p className="text-xs text-ink-faint">Due {calculateDueDate(lastPeriodDate)}</p>
         </div>
       </div>
 
-      <div className="relative mt-6 flex gap-1.5">
+      <div className="mt-4 flex gap-1">
         {TRIMESTER_ENDS.map((end, i) => {
           const start = i === 0 ? 0 : TRIMESTER_ENDS[i - 1]
           const fill = Math.min(Math.max((week - start) / (end - start), 0), 1)
           return (
             <div key={end} className="flex-1">
-              <div className="h-1.5 rounded-full bg-white/25 overflow-hidden">
-                <div className="h-full bg-white rounded-full transition-all duration-700" style={{ width: `${fill * 100}%` }} />
+              <div className="h-1.5 rounded-full bg-accent-soft overflow-hidden">
+                <div className="h-full bg-accent rounded-full transition-all duration-700" style={{ width: `${fill * 100}%` }} />
               </div>
-              <p className="text-[10px] font-semibold text-white/75 mt-1.5">T{i + 1}</p>
+              <p className="text-[11px] text-ink-faint mt-1">Trimester {i + 1}</p>
             </div>
           )
         })}
@@ -73,24 +62,23 @@ function BabyCard({ currentWeek }) {
   const shift = (delta) => setWeek((w) => Math.min(Math.max(w + delta, 4), 42))
 
   return (
-    <div className="card p-5">
-      <div className="flex items-center justify-between mb-4">
-        <p className="eyebrow">Baby {week === currentWeek ? 'this week' : `at week ${week}`}</p>
-        <div className="flex items-center gap-1">
-          <button onClick={() => shift(-1)} className="p-1.5 rounded-full hover:bg-accent-soft text-ink-soft" aria-label="Previous week"><ChevronLeft size={16} /></button>
-          <button onClick={() => setWeek(currentWeek)} className="text-[11px] font-bold text-accent px-1">W{week}</button>
-          <button onClick={() => shift(1)} className="p-1.5 rounded-full hover:bg-accent-soft text-ink-soft" aria-label="Next week"><ChevronRight size={16} /></button>
+    <div className="card p-4">
+      <div className="flex items-center justify-between mb-3">
+        <p className="text-[13px] font-semibold text-ink-faint">{week === currentWeek ? 'Baby this week' : `Baby at week ${week}`}</p>
+        <div className="flex items-center bg-fill rounded-[9px]">
+          <button onClick={() => shift(-1)} className="px-2.5 py-1 text-accent active:opacity-50" aria-label="Previous week"><ChevronLeft size={18} /></button>
+          <button onClick={() => setWeek(currentWeek)} className="text-[13px] font-semibold text-ink min-w-[40px]">W{week}</button>
+          <button onClick={() => shift(1)} className="px-2.5 py-1 text-accent active:opacity-50" aria-label="Next week"><ChevronRight size={18} /></button>
         </div>
       </div>
-      <div className="flex gap-5 items-center">
-        <div className="relative shrink-0 w-24 h-24 rounded-full bg-accent-soft flex items-center justify-center">
-          <div aria-hidden className="absolute inset-2 rounded-full bg-white/70" />
-          <span key={week} className="relative text-[52px] animate-float">{emoji}</span>
+      <div className="flex gap-4 items-center">
+        <div className="shrink-0 w-20 h-20 rounded-full bg-cream flex items-center justify-center">
+          <span key={week} className="text-[46px] animate-fade-up">{emoji}</span>
         </div>
         <div>
-          <p className="text-sm text-ink-soft">About the size of a</p>
-          <p className="font-display text-2xl font-semibold text-ink leading-tight mb-1.5">{size}</p>
-          <p className="text-[13px] text-ink-soft leading-relaxed">{fact}</p>
+          <p className="text-xs text-ink-faint">About the size of a</p>
+          <p className="text-xl font-bold text-ink leading-tight mb-1">{size}</p>
+          <p className="text-sm text-ink-soft">{fact}</p>
         </div>
       </div>
     </div>
@@ -103,32 +91,30 @@ function NextCheckup({ week, onOpen }) {
   const bookNow = testStatus(next, week) === 'book-now'
   const weeksAway = Math.max(next.week - week, 0)
   return (
-    <button onClick={onOpen} className="card w-full p-4 flex items-center gap-4 text-left hover:shadow-lift transition-shadow">
-      <div className="w-12 h-12 rounded-2xl bg-accent-soft text-accent-deep flex items-center justify-center shrink-0">
-        <Stethoscope size={22} />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="eyebrow mb-0.5">Next checkup</p>
-        <p className="font-semibold text-ink text-sm truncate">{next.name}</p>
-        <p className="text-xs text-ink-soft mt-0.5">
-          Week {next.week} · {weeksAway === 0 ? 'this week' : `in ${weeksAway} week${weeksAway > 1 ? 's' : ''}`}
-        </p>
-      </div>
-      {bookNow
-        ? <span className="chip bg-amber-100 text-amber-700 shrink-0">Book now</span>
-        : <ArrowUpRight size={18} className="text-ink-faint shrink-0" />}
-    </button>
+    <div className="card overflow-hidden">
+      <ListRow
+        icon={Stethoscope}
+        tile="bg-[#34c759]"
+        title={next.name}
+        subtitle={`Next checkup · week ${next.week} · ${weeksAway === 0 ? 'this week' : `in ${weeksAway} week${weeksAway > 1 ? 's' : ''}`}`}
+        accessory={bookNow && <span className="chip bg-[#ff9500]/15 text-[#c86e00] shrink-0">Book now</span>}
+        onClick={onOpen}
+        last
+      />
+    </div>
   )
 }
 
 function Popover({ title, children }) {
   return (
-    <div className="card p-4 mb-4 animate-fade-up">
-      <p className="eyebrow mb-3">{title}</p>
+    <div className="card p-4 mb-3 animate-fade-up">
+      <p className="text-[13px] font-semibold text-ink-faint mb-3">{title}</p>
       {children}
     </div>
   )
 }
+
+const roundButton = 'w-9 h-9 rounded-full bg-white flex items-center justify-center active:opacity-60 transition-opacity'
 
 export default function Home({ lastPeriodDate, gender, name, onGenderChange }) {
   const navigate = useNavigate()
@@ -141,33 +127,27 @@ export default function Home({ lastPeriodDate, gender, name, onGenderChange }) {
 
   return (
     <Page>
-      <header className="flex justify-between items-start mb-6">
-        <div>
-          <p className="eyebrow mb-1.5">{today}</p>
-          <h1 className="font-display text-[32px] leading-[1.05] font-semibold">
-            {greeting()},<br /><span className="text-accent">{name || 'mama'}</span>
-          </h1>
-        </div>
-        <div className="flex gap-2 pt-1">
-          <button onClick={() => toggle('palette')} className="w-11 h-11 rounded-2xl bg-white shadow-soft ring-1 ring-line flex items-center justify-center hover:shadow-lift transition" aria-label="Change color">
-            <Palette size={19} className="text-accent" />
-          </button>
-          <button onClick={() => toggle('gender')} className="w-11 h-11 rounded-2xl bg-white shadow-soft ring-1 ring-line flex items-center justify-center text-xl hover:shadow-lift transition" aria-label="Baby's sex">
-            {currentGender ? currentGender.emoji : '❓'}
-          </button>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={today}
+        title={name ? `Hi, ${name}` : 'Today'}
+        action={
+          <div className="flex gap-2">
+            <button onClick={() => toggle('palette')} className={roundButton} aria-label="Change color"><Palette size={18} className="text-accent" /></button>
+            <button onClick={() => toggle('gender')} className={`${roundButton} text-lg`} aria-label="Baby's sex">{currentGender ? currentGender.emoji : '❓'}</button>
+          </div>
+        }
+      />
 
       {open === 'palette' && (
-        <Popover title="Pick your color">
+        <Popover title="App color">
           <div className="grid grid-cols-4 gap-3">
             {themes.map((t) => (
               <button key={t.id} onClick={() => { applyTheme(t.id); setOpen(null) }} className="flex flex-col items-center gap-1.5">
                 <span
-                  className={`w-10 h-10 rounded-full transition-transform hover:scale-110 ${themeId === t.id ? 'ring-[3px] ring-offset-2 ring-ink/20 scale-110' : ''}`}
+                  className={`w-10 h-10 rounded-full transition-transform active:scale-95 ${themeId === t.id ? 'ring-[3px] ring-offset-2 ring-black/20' : ''}`}
                   style={{ backgroundColor: t.swatch }}
                 />
-                <span className="text-[10px] font-semibold text-ink-soft">{t.name}</span>
+                <span className="text-[11px] text-ink-soft">{t.name}</span>
               </button>
             ))}
           </div>
@@ -181,33 +161,26 @@ export default function Home({ lastPeriodDate, gender, name, onGenderChange }) {
               <button
                 key={value}
                 onClick={() => { onGenderChange(value); setOpen(null) }}
-                className={`flex flex-col items-center gap-1 py-3 rounded-2xl transition ${gender === value ? 'bg-accent-soft text-accent-deep ring-1 ring-accent/30' : 'bg-cream hover:bg-accent-soft/60 text-ink-soft'}`}
+                className={`flex flex-col items-center gap-1 py-3 rounded-2xl transition ${gender === value ? 'bg-accent-soft text-accent-deep' : 'bg-cream text-ink-soft'}`}
               >
                 <span className="text-2xl">{emoji}</span>
-                <span className="text-[11px] font-semibold">{label}</span>
+                <span className="text-[12px] font-semibold">{label}</span>
               </button>
             ))}
           </div>
         </Popover>
       )}
 
-      <HeroCard lastPeriodDate={lastPeriodDate} week={week} />
-
-      <div className="mt-4 space-y-4">
+      <div className="space-y-3">
+        <SummaryCard lastPeriodDate={lastPeriodDate} week={week} />
         <BabyCard currentWeek={week} />
         <NextCheckup week={week} onOpen={() => navigate('/calendar')} />
       </div>
 
       <SectionLabel>Jump to</SectionLabel>
-      <div className="grid grid-cols-3 gap-3">
-        {QUICK_LINKS.map(({ label, hint, icon: Icon, path, tint }) => (
-          <button key={path} onClick={() => navigate(path)} className="card p-4 flex flex-col gap-3 text-left hover:shadow-lift hover:-translate-y-0.5 transition">
-            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${tint}`}><Icon size={19} /></div>
-            <div>
-              <p className="font-semibold text-sm text-ink">{label}</p>
-              <p className="text-xs text-ink-faint">{hint}</p>
-            </div>
-          </button>
+      <div className="card overflow-hidden">
+        {QUICK_LINKS.map(({ label, hint, icon, path, tile }, i) => (
+          <ListRow key={path} icon={icon} tile={tile} title={label} subtitle={hint} onClick={() => navigate(path)} last={i === QUICK_LINKS.length - 1} />
         ))}
       </div>
     </Page>

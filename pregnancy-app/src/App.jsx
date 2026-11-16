@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { ThemeProvider } from './context/ThemeContext'
-import { Backdrop } from './components/ui'
 import Onboarding from './pages/Onboarding'
 import Home from './pages/Home'
 import Calendar from './pages/Calendar'
@@ -29,7 +28,6 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <Backdrop />
       {lastPeriodDate ? (
         <BrowserRouter>
           <Routes>

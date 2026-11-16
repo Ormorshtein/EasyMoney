@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { calculateWeek } from '../utils/pregnancy'
 import { useSymptomLog } from '../utils/symptomLog'
 import { getCustomSymptoms, saveCustomSymptom } from '../utils/customSymptoms'
@@ -11,13 +12,14 @@ const TOAST_MS = 4000
 
 function UndoToast({ toast, onUndo }) {
   if (!toast) return null
-  return (
-    <div className="fixed bottom-28 inset-x-0 z-30 flex justify-center px-5 pointer-events-none">
+  return createPortal(
+    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+64px)] inset-x-0 z-40 flex justify-center px-5 pointer-events-none">
       <div className="pointer-events-auto flex items-center gap-4 bg-ink text-white text-sm rounded-2xl pl-4 pr-2 py-2 shadow-lift animate-fade-up">
         <span>Logged <b>{toast.symptom}</b> · {new Date(toast.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>
         <button onClick={onUndo} className="font-semibold text-accent-soft px-3 py-1.5 rounded-xl hover:bg-white/10">Undo</button>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

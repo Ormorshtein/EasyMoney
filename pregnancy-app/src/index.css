@@ -3,33 +3,47 @@
 @tailwind utilities;
 
 :root {
-  --accent: 225 85 110;
-  --accent-deep: 168 48 78;
-  --accent-soft: 253 236 239;
-  --accent-pair: 246 166 124;
+  --accent: 255 45 85;
+  --accent-deep: 184 32 61;
+  --accent-soft: 255 228 233;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  @apply bg-cream font-sans text-ink antialiased;
+  @apply bg-cream font-sans text-ink antialiased text-base;
   -webkit-tap-highlight-color: transparent;
 }
 
+button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 @layer components {
+  /* Inset grouped section (Settings-style). */
   .card {
-    @apply bg-white/90 rounded-3xl shadow-soft ring-1 ring-line/60;
+    @apply bg-white rounded-2xl;
   }
+  /* Grouped-list section header. */
   .eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint;
+    @apply text-xs uppercase text-ink-faint;
   }
   .chip {
-    @apply inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full;
+    @apply inline-flex items-center gap-1 text-[12px] font-semibold px-2 py-0.5 rounded-full;
   }
   .btn-primary {
-    @apply bg-accent text-white font-semibold rounded-2xl shadow-glow transition
-      hover:bg-accent-deep active:scale-[.98];
+    @apply bg-accent text-white font-semibold rounded-2xl transition-opacity active:opacity-60;
   }
   .field {
-    @apply w-full bg-cream/70 border border-line rounded-2xl px-4 py-3 text-ink
-      placeholder:text-ink-faint focus:outline-none focus:ring-4 focus:ring-accent/15 focus:border-accent/50 transition;
+    @apply w-full bg-fill rounded-[10px] px-3.5 py-2.5 text-base text-ink placeholder:text-ink-faint
+      border-0 focus:outline-none focus:ring-2 focus:ring-accent/40 transition;
   }
+}
+
+/* Arbitrary small sizes (text-[11px] etc.) would otherwise inherit the 22px body line height. */
+.text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\] {
+  line-height: 1.35;
 }

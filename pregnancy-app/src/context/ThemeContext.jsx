@@ -1,16 +1,17 @@
 import { createContext, useContext, useLayoutEffect, useState } from 'react'
 
-// Each theme is a set of RGB triples written to CSS variables on :root.
-// Tailwind maps `accent`, `accent-deep`, `accent-soft` and `accent-pair` to them.
+// Each theme is an iOS system color (the app's tint), as RGB triples written to CSS variables on :root.
+// `accent` is darkened slightly for the light colors so tinted text stays readable on white.
+// Tailwind maps `accent`, `accent-deep` and `accent-soft` to them.
 const THEMES = {
-  rose:   { name: 'Rose',     accent: '225 85 110', deep: '168 48 78',  soft: '253 236 239', pair: '246 166 124' },
-  orange: { name: 'Apricot',  accent: '232 120 72', deep: '172 76 38',  soft: '253 239 230', pair: '245 186 96'  },
-  amber:  { name: 'Honey',    accent: '206 144 36', deep: '140 94 16',  soft: '252 244 224', pair: '238 122 92'  },
-  green:  { name: 'Sage',     accent: '92 158 116', deep: '52 108 76',  soft: '234 245 237', pair: '196 212 120' },
-  teal:   { name: 'Lagoon',   accent: '34 152 148', deep: '18 104 102', soft: '226 245 243', pair: '124 196 224' },
-  blue:   { name: 'Sky',      accent: '76 128 214', deep: '42 82 156',  soft: '233 240 252', pair: '136 196 232' },
-  indigo: { name: 'Twilight', accent: '98 100 214', deep: '62 62 156',  soft: '237 237 252', pair: '178 136 230' },
-  purple: { name: 'Lilac',    accent: '152 100 210', deep: '104 62 158', soft: '243 236 252', pair: '236 142 190' },
+  rose:   { name: 'Pink',   accent: '255 45 85',  deep: '184 32 61',  soft: '255 228 233' },
+  orange: { name: 'Orange', accent: '209 122 0',  deep: '170 99 0',   soft: '255 241 222' },
+  amber:  { name: 'Yellow', accent: '191 145 0',  deep: '150 114 0',  soft: '255 248 222' },
+  green:  { name: 'Green',  accent: '43 163 73',  deep: '31 125 55',  soft: '229 248 233' },
+  teal:   { name: 'Teal',   accent: '39 144 163', deep: '28 110 125', soft: '228 245 248' },
+  blue:   { name: 'Blue',   accent: '0 122 255',  deep: '0 88 184',   soft: '222 238 255' },
+  indigo: { name: 'Indigo', accent: '88 86 214',  deep: '63 62 154',  soft: '233 233 250' },
+  purple: { name: 'Purple', accent: '175 82 222', deep: '126 59 160', soft: '245 233 251' },
 }
 
 const DEFAULT_THEME = 'rose'
@@ -23,7 +24,6 @@ function applyCssVariables(theme) {
   root.setProperty('--accent', theme.accent)
   root.setProperty('--accent-deep', theme.deep)
   root.setProperty('--accent-soft', theme.soft)
-  root.setProperty('--accent-pair', theme.pair)
 }
 
 export function ThemeProvider({ children }) {

@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, ChevronDown, AlertTriangle, CheckCircle2, Clock } from 'lucide-react'
 import { calculateWeek, getTestDate, dueDateOf, testStatus } from '../utils/pregnancy'
 import { medicalTests } from '../data/medicalTests'
-import { Page, PageHeader, SectionLabel } from '../components/ui'
+import { Page, PageHeader, SectionLabel, Segmented } from '../components/ui'
 import ScheduleAppointment, { getScheduled } from '../components/ScheduleAppointment'
 import { formatWhen } from '../utils/calendarEvents'
 
@@ -102,20 +102,20 @@ export default function Calendar({ lastPeriodDate }) {
       <PageHeader eyebrow={`Week ${currentWeek}`} title="Checkups" subtitle="Your tests and scans — tap one to add it to your calendar." />
 
       <div className="card p-4">
-        <div className="flex items-center justify-between mb-3">
-          <button onClick={() => shiftMonth(-1)} className="w-9 h-9 rounded-xl hover:bg-accent-soft flex items-center justify-center text-ink-soft" aria-label="Previous month"><ChevronLeft size={18} /></button>
-          <div className="text-center">
-            <p className="font-display text-lg font-semibold">{monthLabel}</p>
-            <button onClick={() => jumpTo(today)} className="text-[11px] font-semibold text-accent">Today</button>
+        <div className="flex items-center justify-between mb-2 pl-1">
+          <p className="text-lg font-semibold text-ink">{monthLabel}</p>
+          <div className="flex items-center gap-1 text-accent">
+            <button onClick={() => jumpTo(today)} className="text-base px-2 active:opacity-50">Today</button>
+            <button onClick={() => shiftMonth(-1)} className="w-9 h-9 flex items-center justify-center active:opacity-50" aria-label="Previous month"><ChevronLeft size={22} /></button>
+            <button onClick={() => shiftMonth(1)} className="w-9 h-9 flex items-center justify-center active:opacity-50" aria-label="Next month"><ChevronRight size={22} /></button>
           </div>
-          <button onClick={() => shiftMonth(1)} className="w-9 h-9 rounded-xl hover:bg-accent-soft flex items-center justify-center text-ink-soft" aria-label="Next month"><ChevronRight size={18} /></button>
         </div>
 
         <div className="grid grid-cols-7 mb-1">
-          {DAYS.map((d, i) => <div key={i} className="text-center text-[11px] font-bold text-ink-faint py-1">{d}</div>)}
+          {DAYS.map((d, i) => <div key={i} className="text-center text-[13px] font-semibold text-ink-faint py-1">{d}</div>)}
         </div>
 
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-y-1">
           {monthCells(view.year, view.month).map((date, idx) => {
             if (!date) return <div key={`empty-${idx}`} />
             const tests = testsByDay[keyOf(date)] || []
@@ -128,20 +128,21 @@ export default function Calendar({ lastPeriodDate }) {
               <button
                 key={keyOf(date)}
                 onClick={() => { setSelectedDate(isSelected ? null : date); setExpandedTest(null) }}
-                className={`relative aspect-square flex flex-col items-center justify-center rounded-2xl text-sm font-semibold transition ${
-                  isSelected ? 'bg-accent text-white shadow-glow'
-                    : isToday ? 'bg-accent-soft text-accent-deep ring-1 ring-accent/30'
-                    : tests.length ? 'bg-cream text-ink hover:bg-accent-soft' : 'text-ink-soft hover:bg-cream'
-                }`}
+                className="relative h-12 flex flex-col items-center justify-start pt-1"
               >
-                {isDue ? <span className="text-base leading-none">🍼</span> : date.getDate()}
-                {tests.length > 0 && <span className={`absolute bottom-1.5 w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : STATUS[dot].dot}`} />}
+                <span className={`w-9 h-9 flex items-center justify-center rounded-full text-[19px] transition-colors ${
+                  isSelected ? (isToday ? 'bg-accent text-white font-semibold' : 'bg-ink text-white font-semibold')
+                    : isToday ? 'text-accent font-semibold' : 'text-ink'
+                }`}>
+                  {isDue ? <span className="text-base leading-none">🍼</span> : date.getDate()}
+                </span>
+                {tests.length > 0 && <span className={`w-1.5 h-1.5 rounded-full mt-0.5 ${STATUS[dot].dot}`} />}
               </button>
             )
           })}
         </div>
 
-        <div className="flex gap-4 mt-4 pt-3 border-t border-line/70 flex-wrap justify-center">
+        <div className="flex gap-4 mt-3 pt-3 border-t border-black/10 flex-wrap justify-center">
           {Object.values(STATUS).map(({ dot, label }) => (
             <span key={label} className="flex items-center gap-1.5 text-[11px] text-ink-soft"><span className={`w-2 h-2 rounded-full ${dot}`} />{label}</span>
           ))}
@@ -164,31 +165,29 @@ export default function Calendar({ lastPeriodDate }) {
         </>
       ) : (
         <>
-          <div className="flex gap-2 mt-6 mb-3">
-            {FILTERS.map(([id, label]) => (
-              <button key={id} onClick={() => setFilter(id)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold transition ${filter === id ? 'bg-ink text-white' : 'bg-white text-ink-soft ring-1 ring-line'}`}>
-                {label}
-              </button>
-            ))}
+          <div className="mt-6 mb-3">
+            <Segmented options={FILTERS} value={filter} onChange={setFilter} />
           </div>
-          <ol className="relative ml-4 border-l-2 border-dashed border-line space-y-3">
-            {listed.map((test) => {
+          <ol className="card overflow-hidden">
+            {listed.map((test, index) => {
               const date = getTestDate(lastPeriodDate, test.week)
               const status = testStatus(test, currentWeek)
               const { dot } = STATUS[status]
               const scheduled = getScheduled(test.id)
               return (
-                <li key={test.id} className="relative pl-5">
-                  <span className={`absolute -left-[7px] top-5 w-3 h-3 rounded-full ring-4 ring-cream ${dot}`} />
-                  <button onClick={() => jumpTo(date)} className={`card w-full px-4 py-3 flex justify-between items-center gap-3 text-left hover:shadow-lift transition ${status === 'done' ? 'opacity-60' : ''}`}>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-ink truncate">{test.name}</p>
+                <li key={test.id}>
+                  <button onClick={() => jumpTo(date)} className="w-full flex items-center gap-3 pl-4 text-left active:bg-black/5 transition-colors">
+                    <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dot}`} />
+                    <span className={`flex-1 min-w-0 flex items-center gap-2 py-2.5 pr-3 ${index === listed.length - 1 ? '' : 'border-b border-black/10'}`}>
+                    <div className={`flex-1 min-w-0 ${status === 'done' ? 'opacity-50' : ''}`}>
+                      <p className="text-base text-ink truncate">{test.name}</p>
                       <p className="text-xs text-ink-faint mt-0.5">Week {test.week} · {date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
                     </div>
                     {scheduled && <span className="chip bg-sky-50 text-sky-700 shrink-0">📅 {formatWhen(scheduled)}</span>}
                     {!scheduled && status === 'book-now' && <span className="chip bg-amber-100 text-amber-700 shrink-0">Book now</span>}
                     {!scheduled && status !== 'book-now' && test.urgent && status !== 'done' && <span className="chip bg-red-50 text-red-600 shrink-0">Urgent</span>}
+                    <ChevronRight size={18} className="text-[#c4c4c7] shrink-0" />
+                    </span>
                   </button>
                 </li>
               )

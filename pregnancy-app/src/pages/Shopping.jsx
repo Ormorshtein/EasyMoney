@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { birthList, hospitalBag, SHILAV_SOURCES } from '../data/shilavList'
-import { Page, PageHeader, ProgressRing, Segmented, SectionLabel } from '../components/ui'
+import { Page, PageHeader, ProgressRing, Segmented, SectionLabel, Switch } from '../components/ui'
 import { AddItem, CategoryCard, ItemRow, useChecklist } from '../components/Checklist'
 
 const LISTS = {
@@ -55,22 +55,15 @@ function ChecklistView({ list }) {
       <SummaryCard done={done} total={visibleItems.length} essentialsOnly={essentialsOnly} />
 
       {list.hasEssentials && (
-        <div className="flex items-center justify-between mt-4 px-1">
-          <p className="text-xs text-ink-soft">
-            {essentialsOnly ? "Shilav's recommended must-haves" : <>Full list · <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent align-middle" /> = recommended</>}
+        <>
+          <div className="card mt-3 flex items-center justify-between gap-3 px-4 py-2.5">
+            <span className="text-base text-ink">Essentials only</span>
+            <Switch checked={essentialsOnly} onChange={setEssentialsOnly} label="Essentials only" />
+          </div>
+          <p className="text-xs text-ink-faint px-4 mt-1.5">
+            {essentialsOnly ? "Shilav's recommended must-haves." : <>Full list. <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent align-middle" /> marks Shilav's recommended items.</>}
           </p>
-          <button
-            onClick={() => setEssentialsOnly(!essentialsOnly)}
-            className="flex items-center gap-2 text-xs font-semibold text-ink-soft"
-            role="switch"
-            aria-checked={essentialsOnly}
-          >
-            Essentials only
-            <span className={`w-9 h-5 rounded-full p-0.5 transition-colors ${essentialsOnly ? 'bg-accent' : 'bg-line'}`}>
-              <span className={`block w-4 h-4 rounded-full bg-white shadow transition-transform ${essentialsOnly ? 'translate-x-4' : ''}`} />
-            </span>
-          </button>
-        </div>
+        </>
       )}
 
       <div className="space-y-3 mt-4">

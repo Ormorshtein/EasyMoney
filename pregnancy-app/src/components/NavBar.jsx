@@ -8,25 +8,24 @@ const links = [
   { to: '/shopping', icon: ShoppingBag, label: 'Lists' },
 ]
 
+// iOS tab bar: full width, translucent, hairline on top, sits above the home indicator.
 export default function NavBar() {
   return (
-    <nav className="fixed bottom-4 inset-x-4 z-20 flex justify-center pointer-events-none">
-      <div className="pointer-events-auto flex items-center gap-1 p-1.5 bg-white/85 backdrop-blur-xl rounded-[26px] shadow-lift ring-1 ring-line/70 w-full max-w-md">
+    <nav className="fixed bottom-0 inset-x-0 z-30 bg-[#f9f9f9]/85 backdrop-blur-xl backdrop-saturate-150 border-t border-black/10 pb-[env(safe-area-inset-bottom)]">
+      <div className="max-w-lg mx-auto flex">
         {links.map(({ to, icon: Icon, label }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/'}
             className={({ isActive }) =>
-              `flex-1 flex flex-col items-center gap-0.5 py-2 rounded-[20px] transition-all duration-300 ${
-                isActive ? 'bg-accent-soft text-accent-deep' : 'text-ink-faint hover:text-ink-soft'
-              }`
+              `flex-1 flex flex-col items-center gap-0.5 pt-1.5 pb-1 transition-colors ${isActive ? 'text-accent' : 'text-[#999999]'}`
             }
           >
             {({ isActive }) => (
               <>
-                <Icon size={21} strokeWidth={isActive ? 2.4 : 1.9} />
-                <span className={`text-[10px] font-semibold ${isActive ? '' : 'opacity-80'}`}>{label}</span>
+                <Icon size={25} strokeWidth={isActive ? 2.2 : 1.8} />
+                <span className="text-[10px] font-medium">{label}</span>
               </>
             )}
           </NavLink>
