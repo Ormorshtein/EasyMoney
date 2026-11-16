@@ -10,8 +10,18 @@ function daysSince(lastPeriodDate) {
   return Math.floor((new Date() - parseLocalDate(lastPeriodDate)) / DAY_MS)
 }
 
+const MAX_WEEK = 42
+
+// Pregnancy weeks are counted in completed weeks since the last period (33w4d is "week 33"),
+// so the week number goes up on the weekday the last period started.
+const completedWeeks = (days) => Math.min(Math.max(Math.floor(days / 7), 0), MAX_WEEK)
+
 export function calculateWeek(lastPeriodDate) {
-  return Math.min(Math.max(Math.floor(daysSince(lastPeriodDate) / 7) + 1, 1), 42)
+  return completedWeeks(daysSince(lastPeriodDate))
+}
+
+export function daysIntoWeek(lastPeriodDate) {
+  return Math.max(daysSince(lastPeriodDate), 0) % 7
 }
 
 export function daysUntilDue(lastPeriodDate) {
@@ -51,6 +61,5 @@ export function trimester(week) {
 }
 
 export function weekOn(lastPeriodDate, date) {
-  const days = Math.floor((date - parseLocalDate(lastPeriodDate)) / DAY_MS)
-  return Math.min(Math.max(Math.floor(days / 7) + 1, 1), 42)
+  return completedWeeks(Math.floor((date - parseLocalDate(lastPeriodDate)) / DAY_MS))
 }

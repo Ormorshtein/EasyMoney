@@ -4,7 +4,11 @@ All notable changes to the Pregnancy Companion app. Newest first.
 
 ## Unreleased
 
-_Nothing yet._
+## 2026-11-16 (later) — Week counting fix
+
+### Fixed
+- **Pregnancy week was one week ahead.** Weeks are now counted as completed weeks since the last period (e.g. 33 weeks + 4 days shows as week 33), so the week number goes up on the weekday the period started. Home now also shows the extra days ("+ 4 days"). This also corrects checkup statuses and the week shown in symptom history.
+- **Same fruit for several weeks in a row.** Every week from 4 to 42 now has its own size comparison and fact (previously only 21 weeks did, and the gaps reused the nearest one).
 
 ## 2026-11-16 — Calendar scheduling, symptom history, AI symptom naming
 

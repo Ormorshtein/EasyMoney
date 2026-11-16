@@ -1,31 +1,50 @@
+// One entry per completed pregnancy week. Sizes are the familiar "baby is the size of…" comparisons;
+// they are approximate and vary between sources.
 export const weekFacts = {
-  4:  { size: 'Poppy seed',   emoji: '🌱', fact: 'The embryo is implanting in the uterus. The neural tube — which becomes the brain and spinal cord — is beginning to form.' },
-  5:  { size: 'Sesame seed',  emoji: '🌿', fact: 'The heart starts beating! Tiny arm and leg buds are forming. The embryo is now about 2mm.' },
-  6:  { size: 'Lentil',       emoji: '🫘', fact: 'Facial features are starting to develop. The nose, mouth, and ears are taking shape.' },
-  7:  { size: 'Blueberry',    emoji: '🫐', fact: 'The brain is growing rapidly — generating around 100 new cells per minute.' },
-  8:  { size: 'Raspberry',    emoji: '🍓', fact: 'All essential organs have begun to form. Fingers and toes are starting to emerge.' },
-  9:  { size: 'Cherry',       emoji: '🍒', fact: 'Your baby now officially graduates from embryo to fetus. Tiny muscles are forming.' },
-  10: { size: 'Strawberry',   emoji: '🍓', fact: 'Fingernails and hair follicles are forming. The baby can move, though you can\'t feel it yet.' },
-  11: { size: 'Fig',          emoji: '🍑', fact: 'The baby\'s bones are beginning to harden. Tooth buds are forming under the gums.' },
-  12: { size: 'Lime',         emoji: '🍋', fact: 'Reflexes are developing — the baby can open and close its fingers. The first trimester is almost complete!' },
-  13: { size: 'Peach',        emoji: '🍑', fact: 'Welcome to the second trimester! The risk of miscarriage drops significantly.' },
-  14: { size: 'Lemon',        emoji: '🍋', fact: 'The baby can squint, frown, and grimace. The kidneys are producing urine.' },
-  15: { size: 'Apple',        emoji: '🍎', fact: 'The baby is practicing breathing movements. Bones are getting stronger.' },
-  16: { size: 'Avocado',      emoji: '🥑', fact: 'You may start feeling the first flutters of movement — called quickening.' },
-  17: { size: 'Pear',         emoji: '🍐', fact: 'The baby is developing fat stores that will keep it warm after birth.' },
-  18: { size: 'Bell pepper',  emoji: '🫑', fact: 'This is a great week for the anatomy scan ultrasound — you may find out the sex!' },
-  19: { size: 'Mango',        emoji: '🥭', fact: 'The baby is covered in vernix — a white, creamy coating that protects the skin.' },
-  20: { size: 'Banana',       emoji: '🍌', fact: 'Halfway there! The baby can hear your voice and may respond to loud sounds.' },
-  24: { size: 'Ear of corn',  emoji: '🌽', fact: 'The baby\'s face is fully formed. At 24 weeks, the baby reaches the threshold of viability outside the womb.' },
-  28: { size: 'Eggplant',     emoji: '🍆', fact: 'The third trimester begins. The baby can open its eyes and may dream during REM sleep.' },
-  32: { size: 'Jicama',       emoji: '🥔', fact: 'The baby is practicing breathing, sucking, and swallowing. Most major development is complete.' },
-  36: { size: 'Papaya',       emoji: '🍈', fact: 'The baby is considered early term. The lungs are nearly fully mature.' },
-  40: { size: 'Watermelon',   emoji: '🍉', fact: 'Full term! The average baby weighs 3.4kg and is 51cm long. Any day now!' },
+  4:  { size: 'Poppy seed',       emoji: '🌱', fact: 'The embryo is implanting in the uterus. The neural tube — which becomes the brain and spinal cord — starts to form.' },
+  5:  { size: 'Sesame seed',      emoji: '🌿', fact: 'A tiny heart is forming and will soon start to beat. The embryo is about 2 mm long.' },
+  6:  { size: 'Lentil',           emoji: '🫘', fact: 'A flicker of heartbeat may be seen on an early ultrasound. Buds for arms and legs are appearing.' },
+  7:  { size: 'Blueberry',        emoji: '🫐', fact: 'The brain is growing quickly, and hands and feet are starting to take shape as little paddles.' },
+  8:  { size: 'Raspberry',        emoji: '🍓', fact: 'Fingers and toes are beginning to separate, and all the major organs have started to form.' },
+  9:  { size: 'Cherry',           emoji: '🍒', fact: 'The embryonic tail is gone, tiny muscles are forming, and the baby can start making small movements.' },
+  10: { size: 'Kumquat',          emoji: '🍊', fact: 'Your baby officially graduates from embryo to fetus. Fingernails and hair follicles are forming.' },
+  11: { size: 'Brussels sprout',  emoji: '🥬', fact: 'Bones are starting to harden and tooth buds are forming under the gums.' },
+  12: { size: 'Plum',             emoji: '🍑', fact: 'Reflexes are developing — the baby can curl its fingers. The NT scan window is now.' },
+  13: { size: 'Lemon',            emoji: '🍋', fact: 'Vocal cords are forming, and the risk of miscarriage drops significantly. The first trimester is wrapping up.' },
+  14: { size: 'Orange',           emoji: '🍊', fact: 'Welcome to the second trimester! The baby can squint, frown and grimace.' },
+  15: { size: 'Apple',            emoji: '🍎', fact: 'The baby is practising breathing movements, and its skeleton keeps getting stronger.' },
+  16: { size: 'Avocado',          emoji: '🥑', fact: 'Eyes can make small movements, and some mothers start to feel the first flutters.' },
+  17: { size: 'Pear',             emoji: '🍐', fact: 'Fat stores are starting to build up under the skin to keep the baby warm after birth.' },
+  18: { size: 'Bell pepper',      emoji: '🫑', fact: 'Ears are in their final position, and the baby may start to hear sounds from outside.' },
+  19: { size: 'Mango',            emoji: '🥭', fact: 'A creamy coating called vernix is forming to protect the baby’s skin.' },
+  20: { size: 'Banana',           emoji: '🍌', fact: 'Halfway there! This is around the time of the anatomy scan.' },
+  21: { size: 'Carrot',           emoji: '🥕', fact: 'Movements are getting stronger and more regular — you may notice a pattern.' },
+  22: { size: 'Coconut',          emoji: '🥥', fact: 'Eyebrows and eyelashes are forming, and the baby can feel touch.' },
+  23: { size: 'Grapefruit',       emoji: '🍊', fact: 'Blood vessels in the lungs are developing to prepare for breathing.' },
+  24: { size: 'Ear of corn',      emoji: '🌽', fact: 'The face is nearly fully formed. Around now the glucose screening test is usually done.' },
+  25: { size: 'Broccoli',         emoji: '🥦', fact: 'The baby is gaining weight and its skin is becoming less see-through.' },
+  26: { size: 'Lettuce',          emoji: '🥬', fact: 'Eyes are starting to open, and the baby may react to light and sound.' },
+  27: { size: 'Cucumber',         emoji: '🥒', fact: 'The baby is sleeping and waking at regular intervals. The second trimester ends this week.' },
+  28: { size: 'Eggplant',         emoji: '🍆', fact: 'Welcome to the third trimester! The baby can blink and may have REM sleep.' },
+  29: { size: 'Butternut squash', emoji: '🍠', fact: 'Muscles and lungs keep maturing, and kicks can feel strong and frequent.' },
+  30: { size: 'Cabbage',          emoji: '🥬', fact: 'The brain is growing fast and the baby is putting on about 200 g a week.' },
+  31: { size: 'Large zucchini',   emoji: '🥒', fact: 'All five senses are working, and the baby can turn its head from side to side.' },
+  32: { size: 'Jicama',           emoji: '🥔', fact: 'The baby is practising breathing, sucking and swallowing. Toenails have grown in.' },
+  33: { size: 'Pineapple',        emoji: '🍍', fact: 'Bones are hardening, but the skull stays soft and flexible to make birth easier.' },
+  34: { size: 'Cantaloupe',       emoji: '🍈', fact: 'The central nervous system and lungs are maturing. Many babies are head-down by now.' },
+  35: { size: 'Coconut',          emoji: '🥥', fact: 'There is less room to move, so kicks may feel more like rolls and stretches.' },
+  36: { size: 'Papaya',           emoji: '🥭', fact: 'The baby is gaining about 30 g a day and getting ready for birth. Time to pack the hospital bag!' },
+  37: { size: 'Winter melon',     emoji: '🍈', fact: 'The baby is considered early term. It is practising breathing and gripping.' },
+  38: { size: 'Leek',             emoji: '🧅', fact: 'Organs are ready for life outside the womb, and the baby keeps adding fat.' },
+  39: { size: 'Mini watermelon',  emoji: '🍉', fact: 'Full term! The baby is fully developed and just getting a little bigger.' },
+  40: { size: 'Pumpkin',          emoji: '🎃', fact: 'Your due date week. The average baby weighs around 3.4 kg — any day now!' },
+  41: { size: 'Watermelon',       emoji: '🍉', fact: 'Past your due date is common. Your team will monitor you and the baby closely.' },
+  42: { size: 'Watermelon',       emoji: '🍉', fact: 'Most babies have arrived by now. Your doctor will talk with you about the next steps.' },
 }
 
+const FIRST_WEEK = 4
+const LAST_WEEK = 42
+
 export function getWeekFact(week) {
-  if (weekFacts[week]) return weekFacts[week]
-  const keys = Object.keys(weekFacts).map(Number).sort((a, b) => a - b)
-  const closest = keys.reduce((prev, curr) => Math.abs(curr - week) < Math.abs(prev - week) ? curr : prev)
-  return weekFacts[closest]
+  return weekFacts[Math.min(Math.max(week, FIRST_WEEK), LAST_WEEK)]
 }

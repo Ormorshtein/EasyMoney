@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CalendarHeart, HeartPulse, ShoppingBag, Palette, ChevronLeft, ChevronRight, ArrowUpRight, Stethoscope } from 'lucide-react'
-import { calculateWeek, calculateDueDate, daysUntilDue, pregnancyProgress, testStatus, trimester } from '../utils/pregnancy'
+import { calculateWeek, calculateDueDate, daysIntoWeek, daysUntilDue, pregnancyProgress, testStatus, trimester } from '../utils/pregnancy'
 import { getWeekFact } from '../data/weekFacts'
 import { medicalTests } from '../data/medicalTests'
 import { useTheme } from '../context/ThemeContext'
@@ -39,6 +39,7 @@ function HeroCard({ lastPeriodDate, week }) {
         <ProgressRing value={pregnancyProgress(lastPeriodDate)} size={128} stroke={9}>
           <span className="font-display text-5xl font-semibold leading-none">{week}</span>
           <span className="text-[11px] font-semibold uppercase tracking-widest text-white/80 mt-1">weeks</span>
+          <span className="text-[11px] font-semibold text-white/80">+ {daysIntoWeek(lastPeriodDate)} days</span>
         </ProgressRing>
         <div className="min-w-0">
           <span className="chip bg-white/20 text-white backdrop-blur">{trimester(week)}</span>
@@ -69,7 +70,7 @@ function HeroCard({ lastPeriodDate, week }) {
 function BabyCard({ currentWeek }) {
   const [week, setWeek] = useState(currentWeek)
   const { size, emoji, fact } = getWeekFact(week)
-  const shift = (delta) => setWeek((w) => Math.min(Math.max(w + delta, 4), 40))
+  const shift = (delta) => setWeek((w) => Math.min(Math.max(w + delta, 4), 42))
 
   return (
     <div className="card p-5">
