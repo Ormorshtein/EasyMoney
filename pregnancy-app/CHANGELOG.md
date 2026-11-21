@@ -4,6 +4,20 @@ All notable changes to the Pregnancy Companion app. Newest first.
 
 ## Unreleased
 
+## 2026-11-21 — Add items per section, last-period date checks
+
+### Added
+- **Lists → add items in any section.** Every section (My room, Going out, …) has an "Add item" row at the bottom, Reminders-style: type, press return to add and keep going, tap Done to finish. Your items stay in that section, count toward its progress, can be deleted, and always show — even with "Essentials only" on. Items added before this change stay under "My additions", which also has its own "Add item" row.
+- **Edit dates on Today.** "Edit dates" on the summary card changes the first day of your last period; week, due date and checkups update straight away.
+
+### Fixed
+- **Last-period date is now checked** during setup and when editing:
+  - Not accepted: dates in the future, impossible dates, or more than ~43 weeks ago (e.g. a wrong year), each with a clear message.
+  - Asked to confirm: less than 3 weeks ago (usually too early for a test) or past the due date.
+  - Every accepted date shows a preview: "That makes you 34 weeks + 2 days · due 31 December 2026".
+  - The date picker itself only offers dates in the possible range.
+- A saved date that can't be right (e.g. from a typo before these checks) now returns you to the date step of setup, keeping your name, instead of showing wrong weeks.
+
 ## 2026-11-16 (evening) — Apple-style design
 
 ### Changed

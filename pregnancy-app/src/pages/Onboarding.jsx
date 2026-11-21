@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
+import LastPeriodForm from '../components/LastPeriodForm'
 
 const GENDER_OPTIONS = [
   { value: 'boy',     label: 'Boy',            emoji: '👦' },
@@ -9,7 +10,7 @@ const GENDER_OPTIONS = [
 
 const STEPS = [
   { emoji: '👋', title: "Hi there! What's your name?", hint: "We'll use it to greet you." },
-  { emoji: '🗓️', title: 'When did your last period start?', hint: 'We use it to work out your week and due date. You can change it later.' },
+  { emoji: '🗓️', title: 'When did your last period start?', hint: 'We use it to work out your week and due date. You can change it later from the Today screen.' },
   { emoji: '💛', title: 'Do you know if it’s a boy or a girl?', hint: 'Totally optional — surprises are lovely too.' },
 ]
 
@@ -24,9 +25,10 @@ function StepForm({ onSubmit, children }) {
   )
 }
 
-export default function Onboarding({ onComplete }) {
-  const [step, setStep] = useState(0)
-  const [name, setName] = useState('')
+// `initialName` skips the name step, e.g. when a saved last-period date turned out to be invalid.
+export default function Onboarding({ onComplete, initialName = '' }) {
+  const [step, setStep] = useState(initialName ? 1 : 0)
+  const [name, setName] = useState(initialName)
   const [date, setDate] = useState('')
   const [error, setError] = useState('')
   const { emoji, title, hint } = STEPS[step]
@@ -54,10 +56,7 @@ export default function Onboarding({ onComplete }) {
         )}
 
         {step === 1 && (
-          <StepForm onSubmit={() => next(!date ? 'Please pick a date.' : new Date(date) > new Date() && 'That date is in the future.')}>
-            <input type="date" value={date} onChange={(e) => { setDate(e.target.value); setError('') }} className="field text-lg" />
-            {error && <p className="text-red-500 text-xs">{error}</p>}
-          </StepForm>
+          <LastPeriodForm initialDate={date} submitLabel="Continue" onSubmit={(value) => { setDate(value); next() }} />
         )}
 
         {step === 2 && (

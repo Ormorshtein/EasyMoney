@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarHeart, HeartPulse, ShoppingBag, Palette, ChevronLeft, ChevronRight, Stethoscope } from 'lucide-react'
+import { CalendarHeart, HeartPulse, ShoppingBag, Palette, ChevronLeft, ChevronRight, Stethoscope, Pencil } from 'lucide-react'
 import { calculateWeek, calculateDueDate, daysIntoWeek, daysUntilDue, pregnancyProgress, testStatus, trimester } from '../utils/pregnancy'
 import { getWeekFact } from '../data/weekFacts'
 import { medicalTests } from '../data/medicalTests'
 import { useTheme } from '../context/ThemeContext'
 import { ListRow, Page, PageHeader, ProgressRing, SectionLabel } from '../components/ui'
+import LastPeriodForm from '../components/LastPeriodForm'
 
 const GENDER_OPTIONS = [
   { value: 'boy',     label: 'Boy',            emoji: '👦' },
@@ -21,7 +22,7 @@ const QUICK_LINKS = [
 
 const TRIMESTER_ENDS = [13, 27, 40]
 
-function SummaryCard({ lastPeriodDate, week }) {
+function SummaryCard({ lastPeriodDate, week, onEdit }) {
   const days = daysIntoWeek(lastPeriodDate)
   return (
     <div className="card p-4">
@@ -35,6 +36,9 @@ function SummaryCard({ lastPeriodDate, week }) {
           <p className="text-lg font-semibold text-ink leading-tight mt-0.5">{week} weeks, {days} day{days === 1 ? '' : 's'}</p>
           <p className="text-sm text-ink-soft mt-2"><span className="font-rounded font-bold text-ink">{daysUntilDue(lastPeriodDate)}</span> days to go</p>
           <p className="text-xs text-ink-faint">Due {calculateDueDate(lastPeriodDate)}</p>
+          <button onClick={onEdit} className="mt-1.5 flex items-center gap-1 text-[13px] text-accent active:opacity-50">
+            <Pencil size={12} /> Edit dates
+          </button>
         </div>
       </div>
 
@@ -116,7 +120,7 @@ function Popover({ title, children }) {
 
 const roundButton = 'w-9 h-9 rounded-full bg-white flex items-center justify-center active:opacity-60 transition-opacity'
 
-export default function Home({ lastPeriodDate, gender, name, onGenderChange }) {
+export default function Home({ lastPeriodDate, gender, name, onGenderChange, onLastPeriodChange }) {
   const navigate = useNavigate()
   const { themeId, applyTheme, themes } = useTheme()
   const [open, setOpen] = useState(null)
@@ -171,9 +175,20 @@ export default function Home({ lastPeriodDate, gender, name, onGenderChange }) {
         </Popover>
       )}
 
+      {open === 'dates' && (
+        <Popover title="First day of your last period">
+          <LastPeriodForm
+            initialDate={lastPeriodDate}
+            submitLabel="Save"
+            onSubmit={(date) => { onLastPeriodChange(date); setOpen(null) }}
+            onCancel={() => setOpen(null)}
+          />
+        </Popover>
+      )}
+
       <div className="space-y-3">
-        <SummaryCard lastPeriodDate={lastPeriodDate} week={week} />
-        <BabyCard currentWeek={week} />
+        <SummaryCard lastPeriodDate={lastPeriodDate} week={week} onEdit={() => toggle('dates')} />
+        <BabyCard key={week} currentWeek={week} />
         <NextCheckup week={week} onOpen={() => navigate('/calendar')} />
       </div>
 

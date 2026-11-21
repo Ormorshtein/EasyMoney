@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { birthList, hospitalBag, SHILAV_SOURCES } from '../data/shilavList'
 import { Page, PageHeader, ProgressRing, Segmented, SectionLabel, Switch } from '../components/ui'
-import { AddItem, CategoryCard, ItemRow, useChecklist } from '../components/Checklist'
+import { CategoryCard, InlineAddRow, ItemRow, useChecklist } from '../components/Checklist'
 
 const LISTS = {
   birth: {
@@ -44,10 +44,16 @@ function ChecklistView({ list }) {
   const { checks, customItems, toggle, addItem, removeItem } = useChecklist(list.id)
   const [essentialsOnly, setEssentialsOnly] = useState(list.hasEssentials)
 
+  const categoryIds = new Set(list.categories.map((category) => category.id))
+  const customFor = (categoryId) => customItems.filter((item) => item.category === categoryId)
+  // Items added before per-section adding existed (or to a section that no longer exists) live under "My additions".
+  const uncategorized = customItems.filter((item) => !categoryIds.has(item.category))
+
+  // Items you added yourself always count and show, even with "Essentials only" on.
   const categories = list.categories
-    .map((category) => ({ category, items: category.items.filter((item) => !essentialsOnly || item.essential) }))
-    .filter(({ items }) => items.length > 0)
-  const visibleItems = [...categories.flatMap(({ items }) => items), ...customItems]
+    .map((category) => ({ category, items: category.items.filter((item) => !essentialsOnly || item.essential), custom: customFor(category.id) }))
+    .filter(({ items, custom }) => items.length + custom.length > 0)
+  const visibleItems = [...categories.flatMap(({ items, custom }) => [...items, ...custom]), ...uncategorized]
   const done = visibleItems.filter((item) => checks[item.id]).length
 
   return (
@@ -67,13 +73,16 @@ function ChecklistView({ list }) {
       )}
 
       <div className="space-y-3 mt-4">
-        {categories.map(({ category, items }, index) => (
+        {categories.map(({ category, items, custom }, index) => (
           <CategoryCard
             key={`${category.id}-${essentialsOnly}`}
             category={category}
             items={items}
+            customItems={custom}
             checks={checks}
             onToggle={toggle}
+            onAdd={(text) => addItem(text, category.id)}
+            onRemove={removeItem}
             showEssential={!essentialsOnly && list.hasEssentials}
             defaultOpen={index === 0}
           />
@@ -81,14 +90,12 @@ function ChecklistView({ list }) {
       </div>
 
       <SectionLabel>My additions</SectionLabel>
-      {customItems.length > 0 && (
-        <div className="card mb-3 divide-y divide-line/60 overflow-hidden">
-          {customItems.map((item) => (
-            <ItemRow key={item.id} item={item} checked={!!checks[item.id]} onToggle={() => toggle(item.id)} onRemove={() => removeItem(item.id)} />
-          ))}
-        </div>
-      )}
-      <AddItem onAdd={addItem} />
+      <div className="card divide-y divide-black/10 overflow-hidden">
+        {uncategorized.map((item) => (
+          <ItemRow key={item.id} item={item} checked={!!checks[item.id]} onToggle={() => toggle(item.id)} onRemove={() => removeItem(item.id)} />
+        ))}
+        <InlineAddRow onAdd={(text) => addItem(text)} placeholder="Something that fits no section" />
+      </div>
 
       <a href={list.source} target="_blank" rel="noreferrer" className="mt-6 flex items-center justify-center gap-1.5 text-xs text-ink-faint hover:text-ink-soft">
         List based on Shilav · <span dir="rtl" className="font-hebrew">{list.sourceTitle}</span> <ExternalLink size={12} />

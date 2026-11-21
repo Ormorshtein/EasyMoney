@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, ChevronDown, Plus, Trash2, X } from 'lucide-react'
+import { Check, ChevronDown, Plus, Trash2 } from 'lucide-react'
 
 function readJson(key, fallback) {
   try {
@@ -26,7 +26,8 @@ export function useChecklist(listId) {
     checks,
     customItems,
     toggle: (id) => setChecks({ ...checks, [id]: !checks[id] }),
-    addItem: (text) => setCustomItems([...customItems, { id: `custom_${Date.now()}`, en: text }]),
+    // `category` is the id of the list section the item belongs to; null means "My additions".
+    addItem: (text, category = null) => setCustomItems([...customItems, { id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, en: text, category }]),
     removeItem: (id) => {
       setCustomItems(customItems.filter((item) => item.id !== id))
       const { [id]: _removed, ...rest } = checks
@@ -71,10 +72,11 @@ export function ItemRow({ item, checked, onToggle, onRemove, showEssential }) {
   )
 }
 
-export function CategoryCard({ category, items, checks, onToggle, showEssential, defaultOpen }) {
+export function CategoryCard({ category, items, customItems = [], checks, onToggle, onAdd, onRemove, showEssential, defaultOpen }) {
   const [open, setOpen] = useState(defaultOpen)
-  const done = items.filter((item) => checks[item.id]).length
-  const complete = done === items.length
+  const allItems = [...items, ...customItems]
+  const done = allItems.filter((item) => checks[item.id]).length
+  const complete = allItems.length > 0 && done === allItems.length
 
   return (
     <div className="card overflow-hidden">
@@ -89,56 +91,74 @@ export function CategoryCard({ category, items, checks, onToggle, showEssential,
           </span>
           <span className="flex items-center gap-2 mt-1.5">
             <span className="flex-1 h-1 rounded-full bg-line overflow-hidden">
-              <span className="block h-full bg-accent rounded-full transition-all duration-500" style={{ width: `${(done / items.length) * 100}%` }} />
+              <span className="block h-full bg-accent rounded-full transition-all duration-500" style={{ width: `${(done / allItems.length) * 100}%` }} />
             </span>
-            <span className="text-[11px] font-semibold text-ink-soft tabular-nums">{done}/{items.length}</span>
+            <span className="text-[11px] font-semibold text-ink-soft tabular-nums">{done}/{allItems.length}</span>
           </span>
         </span>
         <ChevronDown size={18} className={`text-ink-faint transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="border-t border-line/70 divide-y divide-line/60">
+        <div className="border-t border-black/10 divide-y divide-black/10">
           {items.map((item) => (
             <ItemRow key={item.id} item={item} checked={!!checks[item.id]} onToggle={() => onToggle(item.id)} showEssential={showEssential} />
           ))}
+          {customItems.map((item) => (
+            <ItemRow key={item.id} item={item} checked={!!checks[item.id]} onToggle={() => onToggle(item.id)} onRemove={() => onRemove(item.id)} />
+          ))}
+          {onAdd && <InlineAddRow onAdd={onAdd} placeholder={`Add to ${category.en}`} />}
         </div>
       )}
     </div>
   )
 }
 
-export function AddItem({ onAdd }) {
+// Reminders-style "add" row: tap it, type, press return to add and keep typing; Done or an empty return closes it.
+export function InlineAddRow({ onAdd, placeholder = 'Add item' }) {
   const [text, setText] = useState('')
   const [editing, setEditing] = useState(false)
 
   function submit() {
     const value = text.trim()
-    if (!value) return
+    if (!value) {
+      setEditing(false)
+      return
+    }
     onAdd(value)
+    setText('')
+  }
+
+  function close() {
+    if (text.trim()) onAdd(text.trim())
     setText('')
     setEditing(false)
   }
 
   if (!editing) {
     return (
-      <button onClick={() => setEditing(true)} className="w-full py-3.5 rounded-3xl border-2 border-dashed border-accent/30 text-accent-deep font-semibold text-sm flex items-center justify-center gap-2 hover:bg-accent-soft/60 transition">
-        <Plus size={17} /> Add your own item
+      <button onClick={() => setEditing(true)} className="w-full flex items-center gap-3 px-4 py-3 text-left text-accent active:bg-black/5 transition-colors">
+        <span className="w-[22px] h-[22px] rounded-full bg-accent text-white flex items-center justify-center shrink-0"><Plus size={15} strokeWidth={3} /></span>
+        <span className="text-sm">Add item</span>
       </button>
     )
   }
 
   return (
-    <div className="card p-2 flex gap-2 items-center">
+    <div className="flex items-center gap-3 px-4 py-2">
+      <span className="w-[22px] h-[22px] rounded-full ring-[1.5px] ring-inset ring-[#c7c7cc] shrink-0" />
       <input
         value={text}
         onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && submit()}
-        placeholder="e.g. White noise machine"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') submit()
+          if (e.key === 'Escape') { setText(''); setEditing(false) }
+        }}
+        placeholder={placeholder}
+        enterKeyHint="done"
         autoFocus
-        className="field py-2.5"
+        className="flex-1 min-w-0 bg-transparent text-base text-ink placeholder:text-ink-faint focus:outline-none py-1"
       />
-      <button onClick={submit} className="btn-primary px-4 py-2.5 text-sm">Add</button>
-      <button onClick={() => { setEditing(false); setText('') }} className="p-2 text-ink-faint" aria-label="Cancel"><X size={18} /></button>
+      <button onClick={close} className="text-sm font-semibold text-accent px-1 active:opacity-50">Done</button>
     </div>
   )
 }
