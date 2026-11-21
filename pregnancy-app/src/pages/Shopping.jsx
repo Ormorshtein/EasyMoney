@@ -42,7 +42,13 @@ function SummaryCard({ done, total, essentialsOnly }) {
 
 function ChecklistView({ list }) {
   const { checks, customItems, toggle, addItem, removeItem } = useChecklist(list.id)
-  const [essentialsOnly, setEssentialsOnly] = useState(list.hasEssentials)
+  // Full list (essentials + Shilav's extended items) by default; the user's choice is remembered per list.
+  const essentialsKey = `${list.id}_essentials_only`
+  const [essentialsOnly, setEssentialsOnlyState] = useState(() => list.hasEssentials && localStorage.getItem(essentialsKey) === 'true')
+  function setEssentialsOnly(value) {
+    localStorage.setItem(essentialsKey, String(value))
+    setEssentialsOnlyState(value)
+  }
 
   const categoryIds = new Set(list.categories.map((category) => category.id))
   const customFor = (categoryId) => customItems.filter((item) => item.category === categoryId)

@@ -4,6 +4,11 @@ All notable changes to the Pregnancy Companion app. Newest first.
 
 ## Unreleased
 
+## 2026-11-21 (later) — Full Shilav list by default
+
+### Changed
+- **Lists show Shilav's full list by default:** all 86 items, including the 38 from their extended list (crib bumper, night light, baby camera, bottle warmer, …). Recommended items keep their small dot. "Essentials only" is now off by default, and whichever way you set it is remembered.
+
 ## 2026-11-21 — Add items per section, last-period date checks
 
 ### Added
