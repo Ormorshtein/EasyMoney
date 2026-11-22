@@ -4,6 +4,11 @@ All notable changes to the Pregnancy Companion app. Newest first.
 
 ## Unreleased
 
+## 2026-11-22 (later) — Familiar baby-size fruits
+
+### Changed
+- **Baby-size comparisons use familiar fruit and vegetables.** Cantaloupe, kumquat, Brussels sprout, jicama, winter melon and leek are gone. Late pregnancy now runs pineapple → coconut → small pumpkin → large pineapple → romaine lettuce → small watermelon → pumpkin → watermelon. Weeks 8, 10, 11 and 22 are now grape, strawberry, lime and papaya, so the same fruit doesn't appear twice close together.
+
 ## 2026-11-22 — Moved to Cloudflare Pages
 
 ### Changed
