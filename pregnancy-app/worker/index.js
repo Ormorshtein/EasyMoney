@@ -1,4 +1,5 @@
-// Cloudflare Worker: serves the API under /api/*; everything else is the static app (ASSETS).
+// API handler for /api/*. Cloudflare Pages runs it through functions/api/[[path]].js;
+// `npm run dev` runs it through the Vite middleware in vite.config.js.
 import Anthropic from '@anthropic-ai/sdk'
 import { MAX_DESCRIPTION_CHARS, nameSymptom, SymptomNamingError } from './_symptomNamer.js'
 
@@ -46,11 +47,8 @@ async function handleNameSymptom(request, env) {
   }
 }
 
-export default {
-  async fetch(request, env) {
-    const { pathname } = new URL(request.url)
-    if (pathname === '/api/name-symptom') return handleNameSymptom(request, env)
-    if (pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404)
-    return env.ASSETS.fetch(request)
-  },
+export function handleApi(request, env) {
+  const { pathname } = new URL(request.url)
+  if (pathname === '/api/name-symptom') return handleNameSymptom(request, env)
+  return json({ error: 'Not found' }, 404)
 }

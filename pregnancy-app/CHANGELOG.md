@@ -4,6 +4,14 @@ All notable changes to the Pregnancy Companion app. Newest first.
 
 ## Unreleased
 
+## 2026-11-22 — Moved to Cloudflare Pages
+
+### Changed
+- **New address: https://pregnancy-app-9ha.pages.dev.** Some Israeli mobile carriers block `*.workers.dev`, so the app now runs on Cloudflare Pages. (`pregnancy-app.pages.dev` was already taken, so Cloudflare added the `-9ha` suffix.)
+- The API (`/api/name-symptom`) now runs as a Pages Function (`functions/api/[[path]].js`), which calls the same handler in `worker/index.js`. `npm run deploy` deploys to Pages production.
+- The per-visitor rate limit on AI calls isn't active on Pages. That doesn't matter while there's no API key; add a limit before turning AI naming on.
+- The AI secret is now set with `npx wrangler pages secret put ANTHROPIC_API_KEY --project-name pregnancy-app`.
+
 ## 2026-11-21 (later) — Full Shilav list by default
 
 ### Changed

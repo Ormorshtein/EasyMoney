@@ -22,7 +22,7 @@ function workerApiInDev() {
       server.middlewares.use(async (req, res, next) => {
         if (!req.url.startsWith('/api/')) return next()
         try {
-          const { default: worker } = await server.ssrLoadModule('/worker/index.js')
+          const { handleApi } = await server.ssrLoadModule('/worker/index.js')
           const request = new Request(`http://localhost${req.url}`, {
             method: req.method,
             headers: req.headers,
@@ -30,7 +30,7 @@ function workerApiInDev() {
             duplex: 'half',
           })
           const env = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY, ...readDevVars() }
-          const response = await worker.fetch(request, env)
+          const response = await handleApi(request, env)
           res.statusCode = response.status
           response.headers.forEach((value, key) => res.setHeader(key, value))
           res.end(Buffer.from(await response.arrayBuffer()))
