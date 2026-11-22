@@ -41,7 +41,7 @@ export default function Onboarding({ onComplete, initialName = '' }) {
 
   return (
     <div className="min-h-screen flex flex-col justify-center px-6 py-10 max-w-sm mx-auto">
-      <p className="font-display text-xl font-semibold text-accent mb-10">Pregnancy Companion<span className="text-ink">.</span></p>
+      <p className="font-display text-xl font-semibold text-accent mb-10">Nest<span className="text-ink">.</span></p>
 
       <div key={step} className="animate-fade-up">
         <div className="w-16 h-16 rounded-3xl bg-white shadow-soft ring-1 ring-line flex items-center justify-center text-3xl mb-6">{emoji}</div>

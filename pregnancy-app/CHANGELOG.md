@@ -1,8 +1,16 @@
 # Changelog
 
-All notable changes to the Pregnancy Companion app. Newest first.
+All notable changes to Nest (formerly Pregnancy Companion). Newest first.
 
 ## Unreleased
+
+## 2026-11-23 — The app is now called Nest
+
+### Added
+- **App icon:** a nest with two eggs on a cream background. It's used for the iPhone Home Screen icon (`apple-touch-icon.png`), the browser tab icon, and the Android/PWA icons in the new `manifest.webmanifest`.
+
+### Changed
+- **Renamed to Nest:** the page title, the Home Screen name, the onboarding header and the calendar events it creates.
 
 ## 2026-11-22 (later) — Familiar baby-size fruits
 

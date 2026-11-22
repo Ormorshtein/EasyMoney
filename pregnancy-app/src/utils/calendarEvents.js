@@ -24,7 +24,7 @@ function eventText(test) {
   const coverage = `${test.coverage}${test.cost ? ` · ${test.cost}` : ''}`
   return {
     title: `🩺 ${test.name}`,
-    details: `${test.description}\n\nPregnancy week ${test.week} · ${coverage}\n\nAdded from Pregnancy Companion.`,
+    details: `${test.description}\n\nPregnancy week ${test.week} · ${coverage}\n\nAdded from Nest.`,
   }
 }
 
@@ -51,7 +51,7 @@ export function downloadIcs(test, when) {
     ? [`DTSTART;VALUE=DATE:${compactDate(start)}`, `DTEND;VALUE=DATE:${compactDate(end)}`]
     : [`DTSTART:${compactDateTime(start)}`, `DTEND:${compactDateTime(end)}`]
   const ics = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pregnancy Companion//EN', 'BEGIN:VEVENT',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nest//EN', 'BEGIN:VEVENT',
     `UID:checkup-${test.id}-${Date.now()}@pregnancy-companion`,
     `DTSTAMP:${compactDateTime(new Date())}`,
     ...timing,

@@ -1,4 +1,4 @@
-# Pregnancy Companion App — Spec
+# Nest (pregnancy companion app) — Spec
 
 ## Overview
 
