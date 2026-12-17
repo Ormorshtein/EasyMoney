@@ -55,9 +55,13 @@ export default {
           // `none` (not translateY(0)) so the finished animation doesn't trap position:fixed children.
           to: { opacity: 1, transform: 'none' },
         },
+        'sheet-up': { from: { transform: 'translateY(100%)' }, to: { transform: 'none' } },
+        'fade-in': { from: { opacity: 0 }, to: { opacity: 1 } },
       },
       animation: {
         'fade-up': 'fade-up .3s cubic-bezier(.2,.7,.3,1) both',
+        'sheet-up': 'sheet-up .32s cubic-bezier(.2,.8,.2,1) both',
+        'fade-in': 'fade-in .2s ease-out both',
       },
     },
   },

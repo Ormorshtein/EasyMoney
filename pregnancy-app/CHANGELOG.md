@@ -4,6 +4,25 @@ All notable changes to Nest (formerly Pregnancy Companion). Newest first.
 
 ## Unreleased
 
+## 2026-12-17 — Edit any list item, shop by store
+
+### Added
+- **Edit any item, including Shilav's.** Tap an item's name to open its details:
+  - Rename it, add a note (size, brand, how many), pick a store or move it to another section.
+  - Hide a Shilav item, or delete one you added. Hidden items can be brought back from "Hidden items" at the bottom of the list.
+  - Your changes are saved on top of Shilav's list, so "Reset to Shilav's original" undoes them.
+  - Tapping the circle still checks an item off.
+- **Stores:** every item can belong to a store, shown as a colored tag.
+  - Starting stores: Pharmacy, Baby store, Supermarket, Online, Borrow / hand-me-down, At home.
+  - Every Shilav item comes with a likely store already filled in.
+  - "Edit stores…" lets you add, rename, recolor or remove stores. Stores are shared by both lists.
+- **By section / By store:** a switch groups the list by Shilav's sections or by store. Store chips focus the list on one store, with a count of what's still left to buy there. The choice is remembered per list.
+- **Select several items** to set their store or move them to a section in one go.
+
+### Changed
+- "My additions" is now a regular collapsible section, with items added from any store group going there.
+- The list code moved from `components/Checklist.jsx` to `components/lists/`, with state in `utils/listState.js` and store defaults in `data/stores.js`. Existing checkmarks and added items carry over.
+
 ## 2026-11-23 — The app is now called Nest
 
 ### Added

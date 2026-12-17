@@ -47,3 +47,7 @@ button {
 .text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\] {
   line-height: 1.35;
 }
+
+/* Horizontally scrolling chip rows without a visible scrollbar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

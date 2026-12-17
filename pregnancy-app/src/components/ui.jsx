@@ -135,3 +135,27 @@ export function EmptyState({ emoji, title, text }) {
     </div>
   )
 }
+
+// iOS-style bottom sheet. `onDone` adds a Cancel/Done pair (Cancel = onClose); without it, Done just closes.
+export function Sheet({ title, onClose, onDone, doneLabel = 'Done', children }) {
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="absolute inset-0 bg-black/30 animate-fade-in" onClick={onClose} />
+      <div className="relative w-full max-w-lg max-h-[88vh] overflow-y-auto overscroll-contain bg-cream rounded-t-[14px] animate-sheet-up pb-[calc(env(safe-area-inset-bottom)+20px)]">
+        <div className="sticky top-0 z-10 grid grid-cols-[1fr_auto_1fr] items-center h-12 px-4 bg-cream/90 backdrop-blur-xl border-b border-black/10">
+          <span>{onDone && <button onClick={onClose} className="text-base text-accent active:opacity-50">Cancel</button>}</span>
+          <p className="text-base font-semibold text-ink truncate">{title}</p>
+          <span className="text-right">
+            <button onClick={onDone ?? onClose} className="text-base font-semibold text-accent active:opacity-50">{doneLabel}</button>
+          </span>
+        </div>
+        <div className="px-4 pt-4">{children}</div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+export function StoreDot({ color, size = 10 }) {
+  return <span className="inline-block rounded-full shrink-0" style={{ width: size, height: size, backgroundColor: color }} />
+}
