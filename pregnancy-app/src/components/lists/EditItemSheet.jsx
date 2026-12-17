@@ -75,7 +75,7 @@ export default function EditItemSheet({ item, original, sections, stores, onSave
         <p className="text-xs text-ink-faint px-4 mt-1.5">Shilav calls it “{original.en}” · <span dir="rtl" className="font-hebrew">{original.he}</span></p>
       )}
 
-      <SectionLabel>Store</SectionLabel>
+      <SectionLabel>Store · where you'll buy it</SectionLabel>
       <StoreOptions stores={stores} value={store} onChange={setStore} onManage={onManageStores} />
 
       <SectionLabel>Section</SectionLabel>

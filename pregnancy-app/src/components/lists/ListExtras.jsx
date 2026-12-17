@@ -44,9 +44,9 @@ export function SelectBar({ count, onStore, onSection }) {
   return createPortal(
     <div className="fixed inset-x-0 z-40 bottom-[calc(env(safe-area-inset-bottom)+56px)] px-4 animate-fade-up">
       <div className="max-w-lg mx-auto flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white shadow-lift ring-1 ring-black/5">
-        <span className="flex-1 text-sm text-ink-soft">{count ? `${count} selected` : 'Tap items to select'}</span>
-        <button onClick={onStore} disabled={!count} className={action}>Set store</button>
-        <button onClick={onSection} disabled={!count} className={action}>Move</button>
+        <span className="flex-1 text-sm text-ink-soft">{count ? `Move ${count} to` : 'Tap items to select'}</span>
+        <button onClick={onStore} disabled={!count} className={action}>Store</button>
+        <button onClick={onSection} disabled={!count} className={action}>Section</button>
       </div>
     </div>,
     document.body,

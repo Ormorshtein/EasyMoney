@@ -111,7 +111,7 @@ export default function ListView({ list }) {
         </div>
       )}
       <p className="text-xs text-ink-faint px-4 mt-1.5">
-        {selected ? 'Select items, then set their store or move them to a section.' : 'Tap the circle to check an item off, or tap its name to edit it.'}
+        {selected ? 'Tap items to select them, then move them to another store or section.' : 'Tap the circle to check an item off, or tap its name to edit it.'}
         {!selected && view === 'section' && list.hasEssentials && !essentialsOnly && <> <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent align-middle" /> = Shilav recommended.</>}
       </p>
 
@@ -149,12 +149,12 @@ export default function ListView({ list }) {
       {selected && <SelectBar count={selected.size} onStore={() => setPicker('store')} onSection={() => setPicker('section')} />}
 
       {picker === 'store' && (
-        <Sheet title={`Store for ${selected.size} item${selected.size > 1 ? 's' : ''}`} onClose={() => setPicker(null)} onDone={() => setPicker(null)}>
+        <Sheet title={`Move ${selected.size} item${selected.size > 1 ? 's' : ''} to store`} onClose={() => setPicker(null)} onDone={() => setPicker(null)}>
           <StoreOptions stores={stores} value={undefined} onChange={(store) => applyToSelected({ store })} />
         </Sheet>
       )}
       {picker === 'section' && (
-        <Sheet title={`Move ${selected.size} item${selected.size > 1 ? 's' : ''}`} onClose={() => setPicker(null)} onDone={() => setPicker(null)}>
+        <Sheet title={`Move ${selected.size} item${selected.size > 1 ? 's' : ''} to section`} onClose={() => setPicker(null)} onDone={() => setPicker(null)}>
           <SectionOptions sections={list.categories} value={undefined} onChange={(category) => applyToSelected({ category })} />
         </Sheet>
       )}

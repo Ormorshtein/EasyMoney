@@ -4,6 +4,11 @@ All notable changes to Nest (formerly Pregnancy Companion). Newest first.
 
 ## Unreleased
 
+## 2026-12-17 (later) — Clearer "move" buttons
+
+### Changed
+- When selecting items, the bar now reads "Move N to [Store] [Section]" instead of "Set store" / "Move", so it's clear items can be moved between stores as well as sections.
+
 ## 2026-12-17 — Edit any list item, shop by store
 
 ### Added
